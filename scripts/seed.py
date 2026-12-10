@@ -4,43 +4,39 @@ from sqlalchemy import select
 
 from app.database import SessionLocal, engine
 from app.models import Hotel, Room
+from scripts.config import HOTELS
 
 def create_hotel_with_rooms():
     with SessionLocal() as session:
-        hotel = session.scalar(
-            select(Hotel)
-            .where(Hotel.name == "Отель для теста")
-        )
-
-        if not hotel:
-            hotel = Hotel(name="Отель для теста", city="Казань")
-            session.add(hotel)
-            session.flush()
-
-
-        rooms_data = [
-            ["101", Decimal(228.00)],
-            ["102", Decimal(1337.00)],
-            ["103", Decimal(6767.00)],
-        ]
-
-        for room_number, room_price in rooms_data:
-            room = session.scalar(
-                select(Room)
-                .where(
-                    Room.hotel_id == hotel.id,
-                    Room.number == room_number,
-                )
+        for hotel_data in HOTELS:
+            hotel = session.scalar(
+                select(Hotel)
+                .where(Hotel.name == hotel_data["name"])
             )
 
-            if not room:
-                room = Room(hotel_id=hotel.id, number=room_number, price_per_night=room_price)
-                session.add(room)
+            if not hotel:
+                hotel = Hotel(name=hotel_data["name"], city=hotel_data["city"])
+                session.add(hotel)
                 session.flush()
 
 
-        session.commit()
-        session.close()
+            for room_data in hotel_data["rooms"]:
+                room = session.scalar(
+                    select(Room)
+                    .where(
+                        Room.hotel_id == hotel.id,
+                        Room.number == room_data["number"],
+                    )
+                )
+
+                if not room:
+                    room = Room(hotel_id=hotel.id, number=room_data["number"], price_per_night=room_data["price_per_night"])
+                    session.add(room)
+                    session.flush()
+
+
+            session.commit()
+            session.close()
 
 
 if __name__ == "__main__":
