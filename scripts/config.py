@@ -1,21 +1,49 @@
 HOTELS = [
     {
-        "name": "Отель для теста (бомжи)",
+        "name": "Я устал придумывать",
         "city": "Казань",
-        "rooms": [
-            {"number": "101", "price_per_night": "228.00"},
-            {"number": "102", "price_per_night": "1337.00"},
-            {"number": "103", "price_per_night": "6767.00"},
+        "categories": [
+            {
+                "name": "Стандарт",
+                "capacity": 2,
+                "availability": [
+                    {"stay_date": "2026-12-15", "quota": 3, "price_per_night": "3500.00"},
+                    {"stay_date": "2026-12-16", "quota": 1, "price_per_night": "4000.00"},
+                ],
+            },
+            {
+                "name": "Люкс",
+                "capacity": 3,
+                "availability": [
+                    {"stay_date": "2026-12-15", "quota": 1, "price_per_night": "7000.00"},
+                    {"stay_date": "2026-12-16", "quota": 0, "price_per_night": "7000.00"},
+                ],
+            },
         ],
     },
 
+
     {
-        "name": "Отель для теста (элита)",
-        "city": "Альметьевск",
-        "rooms": [
-            {"number": "101", "price_per_night": "228228.00"},
-            {"number": "103", "price_per_night": "676767.00"},
-            {"number": "228", "price_per_night": "9999999.99"},
+        "name": "Я устал придумывать 2",
+        "city": "Казань",
+        "categories": [
+            {
+                "name": "Стандарт",
+                "capacity": 2,
+                "availability": [
+                    {"stay_date": "2026-12-15", "quota": 3, "price_per_night": "5500.00"},
+                    {"stay_date": "2026-12-16", "quota": 1, "price_per_night": "5500.00"},
+                ],
+            },
+            {
+                "name": "Люкс",
+                "capacity": 4,
+                "availability": [
+                    {"stay_date": "2026-12-15", "quota": 1, "price_per_night": "14000.00"},
+                    {"stay_date": "2026-12-16", "quota": 0, "price_per_night": "14000.00"},
+                ],
+            },
         ],
     },
+
 ]

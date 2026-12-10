@@ -1,17 +1,22 @@
-from decimal import Decimal
+from datetime import date
 
 from sqlalchemy import select
 
 from app.database import SessionLocal, engine
-from app.models import Hotel, Room
+from app.models import Hotel, RoomCategory, Availability
 from scripts.config import HOTELS
 
-def create_hotel_with_rooms():
-    with SessionLocal() as session:
+def seed():
+    with SessionLocal.begin() as session:
         for hotel_data in HOTELS:
+
             hotel = session.scalar(
                 select(Hotel)
-                .where(Hotel.name == hotel_data["name"])
+                .where(
+                    Hotel.name == hotel_data["name"],
+                    Hotel.city == hotel_data["city"]
+                )
+
             )
 
             if not hotel:
@@ -20,24 +25,51 @@ def create_hotel_with_rooms():
                 session.flush()
 
 
-            for room_data in hotel_data["rooms"]:
-                room = session.scalar(
-                    select(Room)
+            for category_data in hotel_data["categories"]:
+
+                room_category = session.scalar(
+                    select(RoomCategory)
                     .where(
-                        Room.hotel_id == hotel.id,
-                        Room.number == room_data["number"],
+                        RoomCategory.name == category_data["name"],
+                        RoomCategory.hotel_id == hotel.id
                     )
                 )
 
-                if not room:
-                    room = Room(hotel_id=hotel.id, number=room_data["number"], price_per_night=room_data["price_per_night"])
-                    session.add(room)
+                if not room_category:
+                    room_category = RoomCategory(
+                        hotel_id=hotel.id,
+                        name=category_data["name"],
+                        capacity=category_data["capacity"]
+                    )
+
+                    session.add(room_category)
                     session.flush()
 
 
-            session.commit()
-            session.close()
+                for availability_data in category_data["availability"]:
+                    stay_date = date.fromisoformat(availability_data["stay_date"])
+
+                    availability = session.scalar(
+                        select(Availability)
+                        .where(
+                            Availability.stay_date == stay_date,
+                            Availability.category_id == room_category.id,
+
+                        )
+                    )
+
+                    if not availability:
+                        availability = Availability(
+                            category_id=room_category.id,
+                            stay_date=stay_date,
+                            quota=availability_data["quota"],
+                            price_per_night=availability_data["price_per_night"]
+                        )
+
+                        session.add(availability)
+                        session.flush()
+
 
 
 if __name__ == "__main__":
-    create_hotel_with_rooms()
+    seed()
