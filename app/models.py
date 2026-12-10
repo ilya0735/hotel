@@ -5,7 +5,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     String,
-    UniqueConstraint, Date, Numeric,
+    UniqueConstraint, Date, Numeric, Integer,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -14,10 +14,14 @@ from .database import Base
 
 class Hotel(Base):
     __tablename__ = "hotels"
+    __table_args__ = (
+        CheckConstraint("stars BETWEEN 1 AND 5", name="ck_hotels_stars"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
     city: Mapped[str] = mapped_column(String(100))
+    stars: Mapped[int] = mapped_column(Integer)
 
 
 class RoomCategory(Base):

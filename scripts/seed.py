@@ -20,7 +20,7 @@ def seed():
             )
 
             if not hotel:
-                hotel = Hotel(name=hotel_data["name"], city=hotel_data["city"])
+                hotel = Hotel(name=hotel_data["name"], city=hotel_data["city"], stars=hotel_data["stars"])
                 session.add(hotel)
                 session.flush()
 

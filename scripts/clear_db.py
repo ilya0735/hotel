@@ -18,6 +18,6 @@ if __name__ == "__main__":
 
     if answer.strip() in ("газ", "ufp"):
         clear_db()
-        print("Все отели")
+        print("Все отели снесены")
     else:
         print("Очистка отменена")
