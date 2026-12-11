@@ -1,14 +1,21 @@
+import json
 from datetime import date
+from pathlib import Path
 
 from sqlalchemy import select
 
 from app.database import SessionLocal, engine
 from app.models import Hotel, RoomCategory, Availability
-from scripts.config import HOTELS
+
 
 def seed():
+    data_path = Path(__file__).with_name("hotels.json")
+
+    with data_path.open(encoding="utf-8") as file:
+        hotels = json.load(file)
+
     with SessionLocal.begin() as session:
-        for hotel_data in HOTELS:
+        for hotel_data in hotels:
 
             hotel = session.scalar(
                 select(Hotel)
