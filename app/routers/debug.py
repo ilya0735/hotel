@@ -24,21 +24,6 @@ def db_check(db = Depends(get_session)):
 
 
 @router.get("/hotels")
-def hotels1000(db = Depends(get_session)):
-    query = (
-        select(Hotel.__table__, RoomCategory.__table__, Availability.__table__)
-        .select_from(Hotel)
-        .join(RoomCategory, RoomCategory.hotel_id == Hotel.id)
-        .join(Availability, Availability.category_id == RoomCategory.id)
-        .limit(1000)
-    )
-
-    rows = db.execute(query).mappings().all()
-    return [dict(row) for row in rows]
-
-
-
-@router.get("/hotels")
 def search(city: str, check_in: date, check_out: date, db: Session = Depends(get_session)):
     if check_in >= check_out:
         raise HTTPException(status_code=422, detail="Заезд не может быть позже выезда")

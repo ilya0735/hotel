@@ -3,3 +3,5 @@ uvicorn
 sqlalchemy
 psycopg[binary]
 jinja2
+email-validator
+pwdlib[argon2]

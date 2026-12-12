@@ -1,11 +1,11 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     String,
-    UniqueConstraint, Date, Numeric, Integer,
+    UniqueConstraint, Date, Numeric, Integer, DateTime, func, true,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +22,9 @@ class Hotel(Base):
     name: Mapped[str] = mapped_column(String(100))
     city: Mapped[str] = mapped_column(String(100))
     stars: Mapped[int] = mapped_column(Integer)
+    manager_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
 
 
 class RoomCategory(Base):
@@ -52,3 +55,21 @@ class Availability(Base):
     quota: Mapped[int] = mapped_column()
     price_per_night: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('user', 'manager', 'admin')",
+            name="ck_users_role"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), server_default="user")
+    is_active: Mapped[bool] = mapped_column(server_default=true())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
