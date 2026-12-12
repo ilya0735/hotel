@@ -1,12 +1,13 @@
+from collections.abc import Sequence
 from datetime import date
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, RowMapping, Select
 from sqlalchemy.orm import Session
 
 from app.models import Availability, Hotel, RoomCategory
 
 
-def _available_category_prices(check_in: date, check_out: date):
+def _available_category_prices(check_in: date, check_out: date) -> Select:
     nights = (check_out - check_in).days
 
     return (
@@ -33,8 +34,14 @@ def _available_category_prices(check_in: date, check_out: date):
     )
 
 
-def find_hotels(db: Session, city: str, check_in: date, check_out: date):
-    nights = (check_out - check_in).days
+def find_hotels(
+        db: Session,
+        city: str,
+        check_in: date,
+        check_out: date,
+        nights: int
+) -> Sequence[RowMapping]:
+
     prices = _available_category_prices(check_in, check_out).cte("category_prices")
     price_from = func.min(prices.c.total_price)
 
@@ -55,9 +62,13 @@ def find_hotels(db: Session, city: str, check_in: date, check_out: date):
 
 
 def find_room_categories(
-    db: Session, hotel_id: int, check_in: date, check_out: date
-):
-    nights = (check_out - check_in).days
+        db: Session,
+        hotel_id: int,
+        check_in: date,
+        check_out: date,
+        nights: int
+) -> Sequence[RowMapping]:
+
     prices = (
         _available_category_prices(check_in, check_out)
         .where(RoomCategory.hotel_id == hotel_id)
