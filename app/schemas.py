@@ -17,7 +17,7 @@ class RoomCategorySearchResult(BaseModel):
     name: str
     capacity: int
     total_price: Decimal
-    price_per_night: Decimal
+    avg_price_per_night: Decimal
 
 
 class UserRegister(BaseModel):
