@@ -4,7 +4,7 @@ from fastapi import Depends, HTTPException, APIRouter
 from sqlalchemy.orm import Session
 
 from app.database import get_session
-from app.schemas import HotelSearchResult, RoomCategorySearchResult
+from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult
 from app.services.hotels import find_hotels, find_room_categories
 from app.dependencies import get_nights
 

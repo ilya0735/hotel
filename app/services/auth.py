@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import User
-from app.schemas import UserRegister
+from app.schemas.auth import UserRegister
 from app.security import hash_password
 
 
