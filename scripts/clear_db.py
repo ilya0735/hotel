@@ -1,7 +1,7 @@
 from sqlalchemy import delete
 
-from app.database import SessionLocal
-from app.models import Hotel, RoomCategory, Availability
+from app.db.connection import SessionLocal
+from app.db.models import Hotel, RoomCategory, Availability
 
 
 def clear_db():

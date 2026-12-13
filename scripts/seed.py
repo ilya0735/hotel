@@ -4,8 +4,8 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.database import SessionLocal, engine
-from app.models import Hotel, RoomCategory, Availability
+from app.db.connection import SessionLocal
+from app.db.models import Hotel, RoomCategory, Availability
 
 
 def seed():

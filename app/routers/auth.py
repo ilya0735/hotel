@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.database import get_session
+from app.db.connection import get_session
 from app.schemas.auth import UserRegister, TokenResponse, UserLogin
 from app.schemas.users import UserResponse
 from app.services.auth import register_user, authenticate_user

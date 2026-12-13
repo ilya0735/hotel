@@ -4,8 +4,8 @@ from fastapi import Depends, HTTPException, APIRouter
 from sqlalchemy import text, select
 from sqlalchemy.orm import Session
 
-from app.models import Hotel, RoomCategory, Availability
-from app.database import get_session
+from app.db.models import Hotel, RoomCategory, Availability
+from app.db.connection import get_session
 
 router = APIRouter(prefix="/debug", tags=["debug"])
 

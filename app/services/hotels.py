@@ -4,7 +4,7 @@ from datetime import date
 from sqlalchemy import func, select, RowMapping, Select
 from sqlalchemy.orm import Session
 
-from app.models import Availability, Hotel, RoomCategory
+from app.db.models import Availability, Hotel, RoomCategory
 
 
 def _available_category_prices(check_in: date, check_out: date, nights: int) -> Select:

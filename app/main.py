@@ -5,8 +5,7 @@ from .routers.debug import router as debug_router
 from .routers.hotels import router as hotel_router
 from .routers.auth import router as auth_router
 
-from .database import Base, engine
-from . import models
+from app.db.connection import Base, engine
 
 app = FastAPI(title="Бронирование отелей", docs_url=None)
 
