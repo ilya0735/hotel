@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import User
@@ -7,21 +7,20 @@ from app.security import hash_password
 
 
 def register_user(db: Session, data: UserRegister) -> User | None:
-    existing_user = db.scalar(
-        select(User).where(User.email == data.email)
+    query = (
+        insert(User)
+        .values(
+            email=data.email,
+            hashed_password=hash_password(data.password),
+        )
+        .on_conflict_do_nothing(index_elements=[User.email])
+        .returning(User)
     )
 
-    if existing_user:
-        return None
-
-    user = User(
-        email=data.email,
-        hashed_password=hash_password(data.password)
-    )
-
-    db.add(user)
+    user = db.scalar(query)
     db.commit()
-    db.refresh(user)
+
+    if user is not None:
+        db.refresh(user)
 
     return user
-
