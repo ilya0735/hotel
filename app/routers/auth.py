@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_session
-from app.schemas.auth import UserRegister
+from app.schemas.auth import UserRegister, TokenResponse, UserLogin
 from app.schemas.users import UserResponse
-from app.services.auth import register_user
-
+from app.services.auth import register_user, authenticate_user
+from app.security import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -24,3 +24,23 @@ def register(
         )
 
     return user
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(
+    data: UserLogin,
+    db: Session = Depends(get_session)
+):
+    user = authenticate_user(db, data)
+
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Неверный email или пароль",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    return TokenResponse(
+        access_token=create_access_token(user.id),
+        token_type="bearer"
+    )
