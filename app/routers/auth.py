@@ -5,7 +5,7 @@ from app.db.connection import get_session
 from app.schemas.auth import UserRegister, TokenResponse, UserLogin
 from app.schemas.users import UserResponse
 from app.services.auth import register_user, authenticate_user
-from app.security import create_access_token
+from app.core.security import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

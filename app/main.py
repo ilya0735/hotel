@@ -1,13 +1,14 @@
 from fastapi import FastAPI
 from fastapi_swagger_ui_theme import setup_swagger_ui_theme
 
-from .routers.debug import router as debug_router
-from .routers.hotels import router as hotel_router
-from .routers.auth import router as auth_router
+from app.core import config
+from app.routers.debug import router as debug_router
+from app.routers.hotels import router as hotel_router
+from app.routers.auth import router as auth_router
 
 from app.db.connection import Base, engine
 
-app = FastAPI(title="Бронирование отелей", docs_url=None)
+app = FastAPI(title=config.APP_TITLE, docs_url=None)
 
 setup_swagger_ui_theme(
     app,

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.schemas.auth import UserRegister, UserLogin
-from app.security import hash_password, verify_password
+from app.core.security import hash_password, verify_password
 
 
 def register_user(db: Session, data: UserRegister) -> User | None:

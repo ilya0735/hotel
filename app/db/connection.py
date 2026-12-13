@@ -1,16 +1,17 @@
-import os
 from collections.abc import Generator
 
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import sessionmaker, Session, DeclarativeBase
 
+from app.core import config
+
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg",
-    username=os.environ["POSTGRES_USER"],
-    password=os.environ["POSTGRES_PASSWORD"],
-    host=os.environ["DB_HOST"],
-    port=int(os.environ["POSTGRES_PORT"]),
-    database=os.environ["POSTGRES_DB"],
+    username=config.POSTGRES_USER,
+    password=config.POSTGRES_PASSWORD,
+    host=config.DB_HOST,
+    port=config.POSTGRES_PORT,
+    database=config.POSTGRES_DB,
 )
 
 engine = create_engine(DATABASE_URL)
