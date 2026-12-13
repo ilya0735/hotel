@@ -7,9 +7,7 @@ from sqlalchemy.orm import Session
 from app.models import Availability, Hotel, RoomCategory
 
 
-def _available_category_prices(check_in: date, check_out: date) -> Select:
-    nights = (check_out - check_in).days
-
+def _available_category_prices(check_in: date, check_out: date, nights: int) -> Select:
     return (
         select(
             RoomCategory.hotel_id,
@@ -42,7 +40,7 @@ def find_hotels(
         nights: int
 ) -> Sequence[RowMapping]:
 
-    prices = _available_category_prices(check_in, check_out).cte("category_prices")
+    prices = _available_category_prices(check_in, check_out, nights).cte("category_prices")
     price_from = func.min(prices.c.total_price)
 
     query = (
@@ -70,7 +68,7 @@ def find_room_categories(
 ) -> Sequence[RowMapping]:
 
     prices = (
-        _available_category_prices(check_in, check_out)
+        _available_category_prices(check_in, check_out, nights)
         .where(RoomCategory.hotel_id == hotel_id)
         .cte("category_prices")
     )

@@ -6,7 +6,7 @@ from app.schemas.auth import UserRegister
 from app.security import hash_password
 
 
-def register_user(db: Session, data: UserRegister) -> User:
+def register_user(db: Session, data: UserRegister) -> User | None:
     existing_user = db.scalar(
         select(User).where(User.email == data.email)
     )

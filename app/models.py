@@ -31,7 +31,6 @@ class RoomCategory(Base):
     __tablename__ = "room_categories"
     __table_args__ = (
         UniqueConstraint("hotel_id", "name", name="uq_category_hotel_name"),
-        UniqueConstraint("hotel_id", "id", name="uq_category_hotel_id"),
         CheckConstraint("capacity > 0", name="ck_category_capacity_positive"),
     )
 
