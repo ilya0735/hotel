@@ -1,4 +1,4 @@
-from datetime import timedelta, datetime, UTC
+from datetime import datetime, UTC
 
 import jwt
 from pwdlib import PasswordHash

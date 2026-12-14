@@ -14,4 +14,4 @@ DB_HOST = os.environ["DB_HOST"]
 
 JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 JWT_ALGORITHM = "HS256"
-ACCESS_TOKEN_LIFETIME = timedelta(minutes=30)
+ACCESS_TOKEN_LIFETIME = timedelta(days=1)
