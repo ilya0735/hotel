@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.schemas.availability import AvailabilityImport, AvailabilityResponse
 from app.db.models import RoomCategory, Booking, Availability, Hotel
+from app.core.config import MAX_IMPORT_ROWS
 
 EXPECTED_HEADERS = (
     "Категория",
@@ -22,15 +23,14 @@ EXPECTED_HEADERS = (
 
 
 def read_availability_file(file: BinaryIO) -> list[AvailabilityImport]:
-    try:
-        workbook = load_workbook(file, read_only=True, data_only=True)
-    except (BadZipFile, InvalidFileException, KeyError, OSError) as exc:
-        raise ValueError(
-            "Файл повреждён или имеет некорректный формат"
-        ) from exc
+    workbook = None
 
     try:
+        workbook = load_workbook(file, read_only=True, data_only=True)
         sheet = workbook.active
+
+        if sheet is None or not hasattr(sheet, "iter_rows"):
+            raise ValueError("Нет активного листа с данными")
 
         headers = next(
             sheet.iter_rows(min_row=1, max_row=1, values_only=True),
@@ -47,6 +47,11 @@ def read_availability_file(file: BinaryIO) -> list[AvailabilityImport]:
             sheet.iter_rows(min_row=2, values_only=True),
             start=2
         ):
+            if number > MAX_IMPORT_ROWS + 1:
+                raise ValueError(
+                    f"Файл содержит более {MAX_IMPORT_ROWS} строк"
+                )
+
             if all(value is None for value in row):
                 continue
 
@@ -84,8 +89,21 @@ def read_availability_file(file: BinaryIO) -> list[AvailabilityImport]:
 
         return rows
 
+    except (
+            BadZipFile,
+            InvalidFileException,
+            KeyError,
+            OSError,
+            EOFError,
+            IndexError
+    ) as exc:
+        raise ValueError(
+            "Файл повреждён или имеет некорректный формат"
+        ) from exc
+
     finally:
-        workbook.close()
+        if workbook is not None:
+            workbook.close()
 
 
 def _get_category_ids(

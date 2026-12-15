@@ -16,6 +16,7 @@ from app.services.room_categories import create_room_category, get_room_categori
     delete_room_category
 from app.schemas.bookings import ManagementBookingResponse
 from app.services.bookings import get_hotel_bookings
+from app.core.config import MAX_EXCEL_SIZE
 
 router = APIRouter(
     prefix="/management",
@@ -51,6 +52,12 @@ def upload_availability(
         raise HTTPException(
             status_code=400,
             detail="Допускаются только файлы .xlsx"
+        )
+
+    if file.size is not None and file.size > MAX_EXCEL_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Размер файла превышает 5 МБ"
         )
 
     try:

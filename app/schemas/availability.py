@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 class AvailabilityImport(BaseModel):
     category_name: str = Field(min_length=1, max_length=100)
     stay_date: date
-    quota: int = Field(ge=0, strict=True)
+    quota: int = Field(ge=0, le=2_147_483_647, strict=True)
     price_per_night: Decimal = Field(
         gt=0,
         max_digits=10,
