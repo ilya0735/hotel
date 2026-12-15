@@ -23,3 +23,7 @@ class BookingResponse(BaseModel):
     status: str
     created_at: datetime
     cancelled_at: datetime | None
+
+
+class ManagementBookingResponse(BookingResponse):
+    category_name: str

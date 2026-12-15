@@ -1,4 +1,4 @@
-from datetime import datetime, UTC
+from datetime import datetime, UTC, date
 
 from sqlalchemy import select, Sequence
 from sqlalchemy.orm import Session
@@ -145,3 +145,45 @@ def cancel_booking(
     db.refresh(booking)
 
     return booking
+
+
+def get_hotel_bookings(
+    db: Session,
+    hotel_id: int,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    category_id: int | None = None,
+    status: str | None = None
+):
+    query = (
+        select(
+            Booking.id,
+            Booking.user_id,
+            Booking.category_id,
+            RoomCategory.name.label("category_name"),
+            Booking.check_in,
+            Booking.check_out,
+            Booking.guests,
+            Booking.total_price,
+            Booking.status,
+            Booking.created_at,
+            Booking.cancelled_at
+        )
+        .join(RoomCategory)
+        .where(RoomCategory.hotel_id == hotel_id)
+        .order_by(Booking.created_at.desc(), Booking.id.desc())
+    )
+
+    if date_from is not None:
+        query = query.where(Booking.check_out > date_from)
+
+    if date_to is not None:
+        query = query.where(Booking.check_in <= date_to)
+
+    if category_id is not None:
+        query = query.where(Booking.category_id == category_id)
+
+    if status is not None:
+        query = query.where(Booking.status == status)
+
+    return db.execute(query).mappings().all()

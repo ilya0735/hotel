@@ -1,0 +1,29 @@
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
+
+class AvailabilityImport(BaseModel):
+    category_name: str = Field(min_length=1, max_length=100)
+    stay_date: date
+    quota: int = Field(ge=0, strict=True)
+    price_per_night: Decimal = Field(
+        gt=0,
+        max_digits=10,
+        decimal_places=2
+    )
+
+
+class AvailabilityProcessedResponse(BaseModel):
+    processed: int
+
+
+class AvailabilityResponse(BaseModel):
+    category_id: int
+    category_name: str
+    stay_date: date
+    total_rooms: int
+    booked_rooms: int
+    quota: int
+    price_per_night: Decimal

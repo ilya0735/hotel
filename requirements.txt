@@ -27,3 +27,5 @@ tzdata==2026.6
 uvicorn==0.56.0
 fastapi-swagger-ui-theme
 PyJWT==2.15.1
+openpyxl
+python-multipart
