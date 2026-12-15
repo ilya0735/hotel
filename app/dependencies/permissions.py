@@ -38,10 +38,10 @@ def get_managed_hotel(
 
     hotel = db.get(Hotel, hotel_id)
 
-    if hotel is None:
+    if hotel is None or not hotel.is_active:
         raise HTTPException(
             status_code=404,
-            detail="Отель не найден"
+            detail="Отель не найден или отключён"
         )
 
     if current_user.role != "admin" and hotel.manager_id != current_user.id:

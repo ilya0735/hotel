@@ -3,7 +3,7 @@ from datetime import datetime, UTC, date
 from sqlalchemy import select, Sequence
 from sqlalchemy.orm import Session
 
-from app.db.models import Booking, RoomCategory, Availability
+from app.db.models import Booking, RoomCategory, Availability, Hotel
 from app.schemas.bookings import BookingCreate
 
 
@@ -15,12 +15,20 @@ def book_room(
     nights: int
 ) -> Booking | None:
 
-    category = db.get(RoomCategory, data.category_id)
+    query = (
+        select(RoomCategory)
+        .join(Hotel)
+        .where(
+            RoomCategory.id == data.category_id,
+            Hotel.is_active.is_(True),
+            RoomCategory.capacity >= data.guests
+        )
+        .with_for_update(read=True)
+    )
+
+    category = db.scalar(query)
 
     if category is None:
-        return None
-
-    if data.guests > category.capacity:
         return None
 
     query = (

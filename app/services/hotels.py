@@ -80,7 +80,11 @@ def find_room_categories(
 
     prices = (
         _available_category_prices(check_in, check_out, nights)
-        .where(RoomCategory.hotel_id == hotel_id)
+        .join(Hotel, Hotel.id == RoomCategory.hotel_id)
+        .where(
+            RoomCategory.hotel_id == hotel_id,
+            Hotel.is_active.is_(True)
+        )
         .cte("category_prices")
     )
 
