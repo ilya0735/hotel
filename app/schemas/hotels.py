@@ -17,3 +17,21 @@ class RoomCategorySearchResult(BaseModel):
     capacity: int
     total_price: Decimal
     avg_price_per_night: Decimal
+
+
+class HotelCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    city: str = Field(min_length=1, max_length=100)
+    stars: int = Field(ge=1, le=5)
+
+
+class HotelResponse(BaseModel):
+    id: int
+    name: str
+    city: str
+    stars: int
+    manager_id: int | None
+
+
+class HotelManagerUpdate(BaseModel):
+    manager_id: int = Field(gt=0)

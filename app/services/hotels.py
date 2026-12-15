@@ -2,9 +2,11 @@ from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import func, select, RowMapping, Select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Availability, Hotel, RoomCategory
+from app.db.models import Availability, Hotel, RoomCategory, User
+from app.schemas.hotels import HotelCreate, HotelManagerUpdate
 
 
 def _available_category_prices(
@@ -89,3 +91,50 @@ def find_room_categories(
         .order_by(prices.c.total_price, prices.c.category_id)
     )
     return db.execute(query).mappings().all()
+
+
+def create_hotel(db: Session, data: HotelCreate) -> Hotel | None:
+    query = (
+        insert(Hotel)
+        .values(
+            name=data.name,
+            city=data.city,
+            stars=data.stars
+        )
+        .on_conflict_do_nothing(
+            index_elements=[Hotel.name, Hotel.city]
+        )
+        .returning(Hotel)
+    )
+
+    hotel = db.scalar(query)
+    db.commit()
+
+    if hotel is not None:
+        db.refresh(hotel)
+
+    return hotel
+
+
+def assign_manager(
+    db: Session,
+    hotel_id: int,
+    data: HotelManagerUpdate
+) -> Hotel | None:
+
+    hotel = db.get(Hotel, hotel_id)
+
+    if hotel is None:
+        return None
+
+    manager = db.get(User, data.manager_id)
+
+    if manager is None or manager.role != "manager" or not manager.is_active:
+        return None
+
+    hotel.manager_id = manager.id
+
+    db.commit()
+    db.refresh(hotel)
+
+    return hotel

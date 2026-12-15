@@ -16,6 +16,7 @@ class Hotel(Base):
     __tablename__ = "hotels"
     __table_args__ = (
         CheckConstraint("stars BETWEEN 1 AND 5", name="ck_hotels_stars"),
+        UniqueConstraint("name", "city",name="uq_hotel_name_city"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

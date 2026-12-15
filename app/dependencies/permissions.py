@@ -1,7 +1,9 @@
 from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
 
-from app.db.models import User
+from app.db.models import User, Hotel
 from app.dependencies.auth import get_current_user
+from app.db.connection import get_session
 
 
 def require_manager(
@@ -26,3 +28,26 @@ def require_admin(
         )
 
     return current_user
+
+
+def get_managed_hotel(
+    hotel_id: int,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(require_manager)
+) -> Hotel:
+
+    hotel = db.get(Hotel, hotel_id)
+
+    if hotel is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Отель не найден"
+        )
+
+    if current_user.role != "admin" and hotel.manager_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Нет прав на управление этим отелем"
+        )
+
+    return hotel

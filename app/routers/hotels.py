@@ -1,12 +1,14 @@
 from datetime import date
 
-from fastapi import Depends, APIRouter
+from fastapi import Depends, APIRouter, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
-from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult
-from app.services.hotels import find_hotels, find_room_categories
+from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult, HotelResponse, HotelCreate, \
+    HotelManagerUpdate
+from app.services.hotels import find_hotels, find_room_categories, create_hotel, assign_manager
 from app.dependencies.hotels import get_nights
+from app.dependencies.permissions import require_admin
 
 router = APIRouter(prefix="/hotels", tags=["hotels"])
 
@@ -33,3 +35,45 @@ def get_room_categories(
 ):
 
     return find_room_categories(db, hotel_id, check_in, check_out, nights)
+
+
+@router.post(
+    "/",
+    response_model=HotelResponse,
+    status_code=201,
+    dependencies=[Depends(require_admin)]
+)
+def add_hotel(
+    data: HotelCreate,
+    db: Session = Depends(get_session)
+):
+    hotel = create_hotel(db, data)
+
+    if hotel is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Такой отель уже существует"
+        )
+
+    return hotel
+
+
+@router.patch(
+    "/{hotel_id}/manager",
+    response_model=HotelResponse,
+    dependencies=[Depends(require_admin)]
+)
+def update_hotel_manager(
+    hotel_id: int,
+    data: HotelManagerUpdate,
+    db: Session = Depends(get_session)
+):
+    hotel = assign_manager(db, hotel_id, data)
+
+    if hotel is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Отель или подходящий управляющий не найден"
+        )
+
+    return hotel
