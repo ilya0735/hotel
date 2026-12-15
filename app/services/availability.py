@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import date, timedelta
 from openpyxl.utils.exceptions import InvalidFileException
 from typing import BinaryIO
@@ -9,7 +10,7 @@ from sqlalchemy import select, func, and_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.schemas.availability import AvailabilityImport
+from app.schemas.availability import AvailabilityImport, AvailabilityResponse
 from app.db.models import RoomCategory, Booking, Availability, Hotel
 
 EXPECTED_HEADERS = (
@@ -279,7 +280,8 @@ def get_availability(
     date_from: date,
     date_to: date,
     category_id: int | None = None
-):
+) -> Sequence[AvailabilityResponse]:
+
     booked_rooms = func.count(Booking.id)
 
     query = (

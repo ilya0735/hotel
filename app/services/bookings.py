@@ -1,11 +1,11 @@
+from collections.abc import Sequence
 from datetime import datetime, UTC, date
 
-from sqlalchemy import select, Sequence
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Booking, RoomCategory, Availability, Hotel
-from app.schemas.bookings import BookingCreate
-
+from app.schemas.bookings import BookingCreate, ManagementBookingResponse
 
 
 def book_room(
@@ -115,7 +115,7 @@ def cancel_booking(
             Booking.id == booking_id,
             Booking.user_id == user_id,
             Booking.status == "confirmed",
-            Booking.check_out > date.today()
+            Booking.check_in > date.today()
         )
         .with_for_update()
     )
@@ -163,7 +163,7 @@ def get_hotel_bookings(
     date_to: date | None = None,
     category_id: int | None = None,
     status: str | None = None
-):
+) -> Sequence[ManagementBookingResponse]:
     query = (
         select(
             Booking.id,

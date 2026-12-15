@@ -135,7 +135,7 @@ def assign_manager(
     if hotel is None:
         return None
 
-    manager = db.get(User, data.manager_id)
+    manager = db.get(User, data.manager_id, with_for_update=True)
 
     if manager is None or manager.role != "manager" or not manager.is_active:
         return None

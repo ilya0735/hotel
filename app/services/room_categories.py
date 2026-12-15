@@ -100,7 +100,11 @@ def update_room_category(
                     "в существующих бронированиях"
                 )
 
-        category.capacity = data.capacity
+        if data.name is not None:
+            category.name = data.name
+
+        if data.capacity is not None:
+            category.capacity = data.capacity
 
     try:
         db.commit()
