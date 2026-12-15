@@ -114,7 +114,8 @@ def cancel_booking(
         .where(
             Booking.id == booking_id,
             Booking.user_id == user_id,
-            Booking.status == "confirmed"
+            Booking.status == "confirmed",
+            Booking.check_out > date.today()
         )
         .with_for_update()
     )
