@@ -18,12 +18,12 @@ setup_swagger_ui_theme(
     swagger_ui_parameters={"defaultModelsExpandDepth": 1}
 )
 
-app.include_router(debug_router)
-app.include_router(auth_router)
-app.include_router(hotel_router)
-app.include_router(booking_router)
-app.include_router(admin_router)
-app.include_router(management_router)
 
+app.include_router(hotel_router)
+app.include_router(auth_router)
+app.include_router(booking_router)
+app.include_router(management_router)
+app.include_router(admin_router)
+app.include_router(debug_router)
 
 Base.metadata.create_all(bind=engine)

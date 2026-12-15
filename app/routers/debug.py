@@ -4,8 +4,13 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Hotel, RoomCategory, Availability, User, Booking
 from app.db.connection import get_session
+from app.dependencies.permissions import require_admin
 
-router = APIRouter(prefix="/debug", tags=["debug"])
+router = APIRouter(
+    prefix="/debug",
+    tags=["debug"],
+    dependencies=[Depends(require_admin)]
+)
 
 
 @router.get("/")
