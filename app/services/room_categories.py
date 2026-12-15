@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
@@ -80,6 +82,24 @@ def update_room_category(
         category.name = data.name
 
     if data.capacity is not None:
+        if data.capacity < category.capacity:
+            query = (
+                select(Booking.id)
+                .where(
+                    Booking.category_id == category_id,
+                    Booking.status == "confirmed",
+                    Booking.check_out > date.today(),
+                    Booking.guests > data.capacity
+                )
+                .limit(1)
+            )
+
+            if db.scalar(query) is not None:
+                raise ValueError(
+                    "Новая вместимость меньше количества гостей "
+                    "в существующих бронированиях"
+                )
+
         category.capacity = data.capacity
 
     try:
