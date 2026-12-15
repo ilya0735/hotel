@@ -6,6 +6,8 @@ from app.routers.debug import router as debug_router
 from app.routers.hotels import router as hotel_router
 from app.routers.auth import router as auth_router
 from app.routers.bookings import router as booking_router
+from app.routers.admin import router as admin_router
+from app.routers.management import router as management_router
 
 from app.db.connection import Base, engine
 
@@ -17,9 +19,11 @@ setup_swagger_ui_theme(
 )
 
 app.include_router(debug_router)
-app.include_router(hotel_router)
 app.include_router(auth_router)
+app.include_router(hotel_router)
 app.include_router(booking_router)
+app.include_router(admin_router)
+app.include_router(management_router)
 
 
 Base.metadata.create_all(bind=engine)
