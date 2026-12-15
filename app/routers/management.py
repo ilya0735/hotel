@@ -204,10 +204,7 @@ def list_availability(
     )
 
 
-@router.get(
-    "/hotels/{hotel_id}/bookings",
-    response_model=list[ManagementBookingResponse]
-)
+@router.get("/hotels/{hotel_id}/bookings", response_model=list[ManagementBookingResponse])
 def list_hotel_bookings(
     date_from: date | None = None,
     date_to: date | None = None,

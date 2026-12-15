@@ -229,3 +229,9 @@ def restore_hotel(db: Session, hotel_id: int) -> Hotel | None:
     db.refresh(hotel)
 
     return hotel
+
+
+def get_all_hotels(db: Session) -> list[Hotel]:
+    query = select(Hotel).order_by(Hotel.id)
+
+    return list(db.scalars(query).all())

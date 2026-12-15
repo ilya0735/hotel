@@ -1,10 +1,17 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
 from app.dependencies.permissions import require_admin
 from app.schemas.hotels import HotelCreate, HotelResponse, HotelManagerUpdate
-from app.services.hotels import create_hotel, assign_manager, delete_hotel, restore_hotel
+from app.services.hotels import create_hotel, assign_manager, delete_hotel, restore_hotel, get_all_hotels
+from app.schemas.bookings import BookingResponse
+from app.schemas.users import UserResponse, UserRoleUpdate, UserStatusUpdate
+from app.services.bookings import get_all_bookings
+from app.services.users import get_all_users, update_user_role, update_user_status
+from app.db.models import User
 
 router = APIRouter(
     prefix="/admin",
@@ -76,3 +83,80 @@ def recover_hotel(
         )
 
     return hotel
+
+
+@router.get("/hotels", response_model=list[HotelResponse])
+def list_hotels(
+    db: Session = Depends(get_session)
+):
+    return get_all_hotels(db)
+
+
+@router.get("/users", response_model=list[UserResponse])
+def list_users(
+    role: Literal["user", "manager", "admin"] | None = None,
+    db: Session = Depends(get_session)
+):
+    return get_all_users(db, role)
+
+
+@router.get("/bookings", response_model=list[BookingResponse])
+def list_bookings(
+    db: Session = Depends(get_session)
+):
+    return get_all_bookings(db)
+
+
+@router.patch("/users/{user_id}/role", response_model=UserResponse)
+def change_user_role(
+    user_id: int,
+    data: UserRoleUpdate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_session)
+):
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Нельзя изменить собственную роль"
+        )
+
+    try:
+        user = update_user_role(db, user_id, data)
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        )
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден"
+        )
+
+    return user
+
+
+@router.patch("/users/{user_id}/status", response_model=UserResponse)
+def change_user_status(
+    user_id: int,
+    data: UserStatusUpdate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_session)
+):
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Нельзя изменить собственный статус"
+        )
+
+    user = update_user_status(db, user_id, data)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден"
+        )
+
+    return user

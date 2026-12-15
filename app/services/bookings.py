@@ -187,3 +187,9 @@ def get_hotel_bookings(
         query = query.where(Booking.status == status)
 
     return db.execute(query).mappings().all()
+
+
+def get_all_bookings(db: Session) -> list[Booking]:
+    query = select(Booking).order_by(Booking.id.desc())
+
+    return list(db.scalars(query).all())
