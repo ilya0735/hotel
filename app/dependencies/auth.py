@@ -1,25 +1,10 @@
-from datetime import date
-
-from fastapi import HTTPException, Depends
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.security import get_token_user_id
 from app.db.connection import get_session
 from app.db.models import User
-
-
-
-def get_nights(check_in: date, check_out: date) -> int:
-    if check_in >= check_out:
-        raise HTTPException(
-            status_code=422,
-            detail="Выезд должен быть позже заезда"
-        )
-
-    return (check_out - check_in).days
-
-
 
 bearer = HTTPBearer(auto_error=False)
 

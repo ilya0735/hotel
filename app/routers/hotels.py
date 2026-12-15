@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.connection import get_session
 from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult
 from app.services.hotels import find_hotels, find_room_categories
-from app.dependencies import get_nights
+from app.dependencies.hotels import get_nights
 
 router = APIRouter(prefix="/hotels", tags=["hotels"])
 

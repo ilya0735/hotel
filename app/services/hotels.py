@@ -7,7 +7,12 @@ from sqlalchemy.orm import Session
 from app.db.models import Availability, Hotel, RoomCategory
 
 
-def _available_category_prices(check_in: date, check_out: date, nights: int) -> Select:
+def _available_category_prices(
+        check_in: date,
+        check_out: date,
+        nights: int
+) -> Select:
+
     return (
         select(
             RoomCategory.hotel_id,

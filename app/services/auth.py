@@ -7,7 +7,11 @@ from app.schemas.auth import UserRegister, UserLogin
 from app.core.security import hash_password, verify_password
 
 
-def register_user(db: Session, data: UserRegister) -> User | None:
+def register_user(
+        db: Session,
+        data: UserRegister
+) -> User | None:
+
     query = (
         insert(User)
         .values(
@@ -30,7 +34,11 @@ def register_user(db: Session, data: UserRegister) -> User | None:
 DUMMY_HASH = hash_password("пароль для заглушки")
 
 
-def authenticate_user(db: Session, data: UserLogin) -> User | None:
+def authenticate_user(
+        db: Session,
+        data: UserLogin
+) -> User | None:
+
     user = db.scalar(
         select(User).where(User.email == data.email)
     )

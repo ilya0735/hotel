@@ -7,7 +7,7 @@ from app.schemas.users import UserResponse
 from app.services.auth import register_user, authenticate_user
 from app.core.security import create_access_token
 from app.db.models import User
-from app.dependencies import get_current_user
+from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

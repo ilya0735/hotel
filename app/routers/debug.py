@@ -1,10 +1,8 @@
-from datetime import date
-
 from fastapi import Depends, HTTPException, APIRouter
 from sqlalchemy import text, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Hotel, RoomCategory, Availability
+from app.db.models import Hotel, RoomCategory, Availability, User, Booking
 from app.db.connection import get_session
 
 router = APIRouter(prefix="/debug", tags=["debug"])
@@ -28,6 +26,28 @@ def hotels(db: Session = Depends(get_session)):
     query = (
         select(Hotel.__table__)
         .select_from(Hotel)
+    )
+
+    rows = db.execute(query).mappings().all()
+    return [dict(row) for row in rows]
+
+
+@router.get("/Users")
+def users(db: Session = Depends(get_session)):
+    query = (
+        select(User.__table__)
+        .select_from(User)
+    )
+
+    rows = db.execute(query).mappings().all()
+    return [dict(row) for row in rows]
+
+
+@router.get("/Bookings")
+def users(db: Session = Depends(get_session)):
+    query = (
+        select(Booking.__table__)
+        .select_from(Booking)
     )
 
     rows = db.execute(query).mappings().all()
