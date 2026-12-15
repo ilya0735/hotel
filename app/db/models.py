@@ -26,6 +26,7 @@ class Hotel(Base):
     manager_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
+    is_active: Mapped[bool] = mapped_column(server_default=true())
 
 
 class RoomCategory(Base):

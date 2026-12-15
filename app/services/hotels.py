@@ -3,10 +3,11 @@ from datetime import date
 
 from sqlalchemy import func, select, RowMapping, Select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models import Availability, Hotel, RoomCategory, User
-from app.schemas.hotels import HotelCreate, HotelManagerUpdate
+from app.db.models import Availability, Hotel, RoomCategory, User, Booking
+from app.schemas.hotels import HotelCreate, HotelManagerUpdate, HotelUpdate
 
 
 def _available_category_prices(
@@ -59,7 +60,10 @@ def find_hotels(
             func.round(price_from / nights, 2).label("avg_price_per_night"),
         )
         .join(prices, prices.c.hotel_id == Hotel.id)
-        .where(Hotel.city == city)
+        .where(
+            Hotel.city == city,
+            Hotel.is_active.is_(True)
+        )
         .group_by(Hotel.id, Hotel.name, Hotel.stars)
         .order_by(price_from, Hotel.id)
     )
@@ -133,6 +137,93 @@ def assign_manager(
         return None
 
     hotel.manager_id = manager.id
+
+    db.commit()
+    db.refresh(hotel)
+
+    return hotel
+
+
+def get_hotel(db: Session, hotel_id: int) -> Hotel | None:
+    query = (
+        select(Hotel)
+        .where(
+            Hotel.id == hotel_id,
+            Hotel.is_active.is_(True)
+        )
+    )
+
+    return db.scalar(query)
+
+
+def update_hotel(
+    db: Session,
+    hotel: Hotel,
+    data: HotelUpdate
+) -> Hotel | None:
+
+    if data.name is not None:
+        hotel.name = data.name
+
+    if data.city is not None:
+        hotel.city = data.city
+
+    if data.stars is not None:
+        hotel.stars = data.stars
+
+    try:
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+
+        if exc.orig.diag.constraint_name == "uq_hotel_name_city":
+            return None
+
+        raise
+
+    db.refresh(hotel)
+
+    return hotel
+
+
+def delete_hotel(db: Session, hotel_id: int) -> Hotel | None:
+    hotel = db.get(Hotel, hotel_id, with_for_update=True)
+
+    if hotel is None or not hotel.is_active:
+        return None
+
+    query = (
+        select(Booking.id)
+        .join(RoomCategory, Booking.category_id == RoomCategory.id)
+        .where(
+            RoomCategory.hotel_id == hotel_id,
+            Booking.status == "confirmed",
+            Booking.check_out > date.today()
+        )
+        .limit(1)
+    )
+
+    active_booking = db.scalar(query)
+
+    if active_booking is not None:
+        db.rollback()
+        return None
+
+    hotel.is_active = False
+    db.commit()
+    db.refresh(hotel)
+
+    return hotel
+
+
+def restore_hotel(db: Session, hotel_id: int) -> Hotel | None:
+    hotel = db.get(Hotel, hotel_id)
+
+    if hotel is None or hotel.is_active:
+        return None
+
+    hotel.is_active = True
 
     db.commit()
     db.refresh(hotel)

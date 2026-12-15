@@ -25,13 +25,23 @@ class HotelCreate(BaseModel):
     stars: int = Field(ge=1, le=5)
 
 
-class HotelResponse(BaseModel):
+class HotelManagerUpdate(BaseModel):
+    manager_id: int = Field(gt=0)
+
+
+class HotelPublic(BaseModel):
     id: int
     name: str
     city: str
     stars: int
+
+
+class HotelResponse(HotelPublic):
     manager_id: int | None
+    is_active: bool
 
 
-class HotelManagerUpdate(BaseModel):
-    manager_id: int = Field(gt=0)
+class HotelUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    city: str | None = Field(default=None, min_length=1, max_length=100)
+    stars: int | None = Field(default=None, ge=1, le=5)

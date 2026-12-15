@@ -4,8 +4,8 @@ from fastapi import Depends, APIRouter, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
-from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult
-from app.services.hotels import find_hotels, find_room_categories
+from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult, HotelPublic
+from app.services.hotels import find_hotels, find_room_categories, get_hotel
 from app.dependencies.hotels import get_nights
 
 router = APIRouter(prefix="/hotels", tags=["hotels"])
@@ -35,3 +35,17 @@ def get_room_categories(
     return find_room_categories(db, hotel_id, check_in, check_out, nights)
 
 
+@router.get("/{hotel_id}", response_model=HotelPublic)
+def get_hotel_by_id(
+    hotel_id: int,
+    db: Session = Depends(get_session)
+):
+    hotel = get_hotel(db, hotel_id)
+
+    if hotel is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Отель не найден"
+        )
+
+    return hotel
