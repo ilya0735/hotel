@@ -1,5 +1,7 @@
 from datetime import date, timedelta
+from openpyxl.utils.exceptions import InvalidFileException
 from typing import BinaryIO
+from zipfile import BadZipFile
 
 from openpyxl import load_workbook
 from pydantic import ValidationError
@@ -19,7 +21,12 @@ EXPECTED_HEADERS = (
 
 
 def read_availability_file(file: BinaryIO) -> list[AvailabilityImport]:
-    workbook = load_workbook(file, read_only=True, data_only=True)
+    try:
+        workbook = load_workbook(file, read_only=True, data_only=True)
+    except (BadZipFile, InvalidFileException, KeyError, OSError) as exc:
+        raise ValueError(
+            "Файл повреждён или имеет некорректный формат"
+        ) from exc
 
     try:
         sheet = workbook.active
