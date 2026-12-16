@@ -17,7 +17,7 @@ from app.services.bookings import (
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
 
-@router.post("/", response_model=BookingResponse, status_code=201)
+@router.post("", response_model=BookingResponse, status_code=201)
 def create_booking(
     data: BookingCreate,
     db: Session = Depends(get_session),
@@ -36,7 +36,7 @@ def create_booking(
     return booking
 
 
-@router.get("/", response_model=list[UserBookingResponse])
+@router.get("", response_model=list[UserBookingResponse])
 def get_bookings(
     db: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
@@ -63,7 +63,7 @@ def get_booking(
     return booking
 
 
-@router.patch("/{booking_id}/cancel", response_model=BookingResponse)
+@router.patch("/{booking_id}", response_model=BookingResponse)
 def cancel(
     booking_id: int,
     db: Session = Depends(get_session),

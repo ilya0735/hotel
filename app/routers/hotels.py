@@ -11,7 +11,7 @@ from app.dependencies.hotels import get_nights
 router = APIRouter(prefix="/hotels", tags=["hotels"])
 
 
-@router.get("/", response_model=list[HotelSearchResult])
+@router.get("", response_model=list[HotelSearchResult])
 def search(
         city: str,
         check_in: date,

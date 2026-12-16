@@ -36,7 +36,7 @@ def add_hotel(
     return hotel
 
 
-@router.patch("/{hotel_id}/manager",response_model=HotelResponse)
+@router.patch("/hotels/{hotel_id}/manager",response_model=HotelResponse)
 def update_hotel_manager(
     hotel_id: int,
     data: HotelManagerUpdate,
@@ -69,7 +69,7 @@ def remove_hotel(
     return hotel
 
 
-@router.patch("/hotels/{hotel_id}/restore",response_model=HotelResponse)
+@router.patch("/hotels/{hotel_id}",response_model=HotelResponse)
 def recover_hotel(
     hotel_id: int,
     db: Session = Depends(get_session)
