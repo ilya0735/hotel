@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import Depends, APIRouter, HTTPException
+from fastapi import Depends, APIRouter, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
@@ -18,9 +18,10 @@ def search(
         check_out: date,
         db: Session = Depends(get_session),
         nights: int = Depends(get_nights),
+        guests: int = Query(default=1, ge=1)
 ):
 
-    return find_hotels(db, city, check_in, check_out, nights)
+    return find_hotels(db, city, check_in, check_out, nights, guests)
 
 
 @router.get("/{hotel_id}/room-categories", response_model=list[RoomCategorySearchResult])
@@ -29,10 +30,11 @@ def get_room_categories(
         check_in: date,
         check_out: date,
         db: Session = Depends(get_session),
-        nights: int = Depends(get_nights)
+        nights: int = Depends(get_nights),
+        guests: int = Query(default=1, ge=1)
 ):
 
-    return find_room_categories(db, hotel_id, check_in, check_out, nights)
+    return find_room_categories(db, hotel_id, check_in, check_out, nights, guests)
 
 
 @router.get("/{hotel_id}", response_model=HotelPublic)

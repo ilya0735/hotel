@@ -13,7 +13,8 @@ from app.schemas.hotels import HotelCreate, HotelManagerUpdate, HotelUpdate
 def _available_category_prices(
         check_in: date,
         check_out: date,
-        nights: int
+        nights: int,
+        guests: int
 ) -> Select:
 
     return (
@@ -29,6 +30,7 @@ def _available_category_prices(
             Availability.stay_date >= check_in,
             Availability.stay_date < check_out,
             Availability.quota > 0,
+            RoomCategory.capacity >= guests,
         )
         .group_by(
             RoomCategory.hotel_id,
@@ -45,10 +47,11 @@ def find_hotels(
         city: str,
         check_in: date,
         check_out: date,
-        nights: int
+        nights: int,
+        guests: int
 ) -> Sequence[RowMapping]:
 
-    prices = _available_category_prices(check_in, check_out, nights).cte("category_prices")
+    prices = _available_category_prices(check_in, check_out, nights, guests).cte("category_prices")
     price_from = func.min(prices.c.total_price)
 
     query = (
@@ -75,11 +78,12 @@ def find_room_categories(
         hotel_id: int,
         check_in: date,
         check_out: date,
-        nights: int
+        nights: int,
+        guests: int
 ) -> Sequence[RowMapping]:
 
     prices = (
-        _available_category_prices(check_in, check_out, nights)
+        _available_category_prices(check_in, check_out, nights, guests)
         .join(Hotel, Hotel.id == RoomCategory.hotel_id)
         .where(
             RoomCategory.hotel_id == hotel_id,
