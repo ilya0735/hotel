@@ -7,7 +7,7 @@ from app.db.connection import get_session
 from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult, HotelPublic
 from app.services.hotels import find_hotels, find_room_categories, get_hotel
 from app.dependencies.hotels import get_nights
-from app.schemas.common import City, GuestCount
+from app.schemas.common import City, GuestCount, PositiveId
 
 router = APIRouter(prefix="/hotels", tags=["hotels"])
 
@@ -27,7 +27,7 @@ def search(
 
 @router.get("/{hotel_id}/room-categories", response_model=list[RoomCategorySearchResult])
 def get_room_categories(
-    hotel_id: int,
+    hotel_id: PositiveId,
     check_in: date,
     check_out: date,
     db: Session = Depends(get_session),
@@ -40,7 +40,7 @@ def get_room_categories(
 
 @router.get("/{hotel_id}", response_model=HotelPublic)
 def get_hotel_by_id(
-    hotel_id: int,
+    hotel_id: PositiveId,
     db: Session = Depends(get_session)
 ):
     hotel = get_hotel(db, hotel_id)

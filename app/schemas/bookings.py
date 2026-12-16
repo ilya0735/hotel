@@ -3,14 +3,14 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import GuestCount
+from app.schemas.common import GuestCount, PositiveId
 
 
 class BookingCreate(BaseModel):
-    category_id: int = Field(gt=0)
+    category_id: PositiveId = Field(strict=True)
     check_in: date
     check_out: date
-    guests: GuestCount
+    guests: GuestCount = Field(strict=True)
 
 
 class BookingResponse(BaseModel):

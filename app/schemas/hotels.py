@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 
-from app.schemas.common import City
+from app.schemas.common import City, PositiveId
 
 
 class HotelSearchResult(BaseModel):
@@ -26,11 +26,11 @@ class HotelCreate(BaseModel):
 
     name: str = Field(min_length=1, max_length=100)
     city: City
-    stars: int = Field(ge=1, le=5)
+    stars: int = Field(ge=1, le=5, strict=True)
 
 
 class HotelManagerUpdate(BaseModel):
-    manager_id: int = Field(gt=0)
+    manager_id: PositiveId = Field(strict=True)
 
 
 class HotelPublic(BaseModel):
@@ -53,7 +53,7 @@ class HotelUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
     city: City | None = None
-    stars: int | None = Field(default=None, ge=1, le=5)
+    stars: int | None = Field(default=None, ge=1, le=5, strict=True)
 
     @model_validator(mode="after")
     def validate_update(self):

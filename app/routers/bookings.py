@@ -5,6 +5,7 @@ from app.db.connection import get_session
 from app.db.models import User
 from app.dependencies.auth import get_current_user
 from app.dependencies.hotels import get_nights
+from app.schemas.common import PositiveId
 from app.schemas.bookings import BookingCreate, BookingResponse, UserBookingResponse
 from app.services.bookings import (
     book_room,
@@ -46,7 +47,7 @@ def get_bookings(
 
 @router.get("/{booking_id}", response_model=UserBookingResponse)
 def get_booking(
-    booking_id: int,
+    booking_id: PositiveId,
     db: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -65,7 +66,7 @@ def get_booking(
 
 @router.patch("/{booking_id}", response_model=BookingResponse)
 def cancel(
-    booking_id: int,
+    booking_id: PositiveId,
     db: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):

@@ -2,6 +2,7 @@ from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.models import User, Hotel
+from app.schemas.common import PositiveId
 from app.dependencies.auth import get_current_user
 from app.db.connection import get_session
 
@@ -31,7 +32,7 @@ def require_admin(
 
 
 def get_managed_hotel(
-    hotel_id: int,
+    hotel_id: PositiveId,
     db: Session = Depends(get_session),
     current_user: User = Depends(require_manager)
 ) -> Hotel:

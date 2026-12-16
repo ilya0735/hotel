@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, StrictBool
 
 
 class UserResponse(BaseModel):
@@ -17,4 +17,4 @@ class UserRoleUpdate(BaseModel):
 
 
 class UserStatusUpdate(BaseModel):
-    is_active: bool
+    is_active: StrictBool

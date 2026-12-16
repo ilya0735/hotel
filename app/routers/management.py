@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.dependencies.permissions import require_manager, get_managed_hotel
 from app.db.connection import get_session
 from app.db.models import Hotel, User
+from app.schemas.common import PositiveId
 from app.schemas.hotels import HotelResponse, HotelUpdate
 from app.services.hotels import update_hotel, get_managed_hotels
 from app.services.availability import read_availability_file, import_availability, delete_availability, get_availability
@@ -106,7 +107,7 @@ def list_room_categories(
 
 @router.patch("/hotels/{hotel_id}/room-categories/{category_id}", response_model=RoomCategoryResponse)
 def edit_room_category(
-    category_id: int,
+    category_id: PositiveId,
     data: RoomCategoryUpdate,
     hotel: Hotel = Depends(get_managed_hotel),
     db: Session = Depends(get_session)
@@ -132,7 +133,7 @@ def edit_room_category(
 
 @router.delete("/hotels/{hotel_id}/room-categories/{category_id}", response_model=RoomCategoryResponse)
 def remove_room_category(
-    category_id: int,
+    category_id: PositiveId,
     hotel: Hotel = Depends(get_managed_hotel),
     db: Session = Depends(get_session)
 ):
@@ -160,7 +161,7 @@ def remove_room_category(
     response_model=AvailabilityProcessedResponse
 )
 def remove_availability(
-    category_id: int,
+    category_id: PositiveId,
     date_from: date,
     date_to: date,
     hotel: Hotel = Depends(get_managed_hotel),
@@ -196,7 +197,7 @@ def remove_availability(
 def list_availability(
     date_from: date,
     date_to: date,
-    category_id: int | None = None,
+    category_id: PositiveId | None = None,
     hotel: Hotel = Depends(get_managed_hotel),
     db: Session = Depends(get_session)
 ):
@@ -215,7 +216,7 @@ def list_availability(
 def list_hotel_bookings(
     date_from: date | None = None,
     date_to: date | None = None,
-    category_id: int | None = None,
+    category_id: PositiveId | None = None,
     status: Literal["confirmed", "cancelled"] | None = None,
     hotel: Hotel = Depends(get_managed_hotel),
     db: Session = Depends(get_session)

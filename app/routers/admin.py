@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
 from app.dependencies.permissions import require_admin
+from app.schemas.common import PositiveId
 from app.schemas.hotels import HotelCreate, HotelResponse, HotelManagerUpdate
 from app.services.hotels import create_hotel, assign_manager, delete_hotel, restore_hotel, get_all_hotels
 from app.schemas.bookings import BookingResponse
@@ -38,7 +39,7 @@ def add_hotel(
 
 @router.patch("/hotels/{hotel_id}/manager",response_model=HotelResponse)
 def update_hotel_manager(
-    hotel_id: int,
+    hotel_id: PositiveId,
     data: HotelManagerUpdate,
     db: Session = Depends(get_session)
 ):
@@ -55,7 +56,7 @@ def update_hotel_manager(
 
 @router.delete("/hotels/{hotel_id}", response_model=HotelResponse)
 def remove_hotel(
-    hotel_id: int,
+    hotel_id: PositiveId,
     db: Session = Depends(get_session)
 ):
     hotel = delete_hotel(db, hotel_id)
@@ -71,7 +72,7 @@ def remove_hotel(
 
 @router.patch("/hotels/{hotel_id}",response_model=HotelResponse)
 def recover_hotel(
-    hotel_id: int,
+    hotel_id: PositiveId,
     db: Session = Depends(get_session)
 ):
     hotel = restore_hotel(db, hotel_id)
@@ -109,7 +110,7 @@ def list_bookings(
 
 @router.patch("/users/{user_id}/role", response_model=UserResponse)
 def change_user_role(
-    user_id: int,
+    user_id: PositiveId,
     data: UserRoleUpdate,
     current_user: User = Depends(require_admin),
     db: Session = Depends(get_session)
@@ -140,7 +141,7 @@ def change_user_role(
 
 @router.patch("/users/{user_id}/status", response_model=UserResponse)
 def change_user_status(
-    user_id: int,
+    user_id: PositiveId,
     data: UserStatusUpdate,
     current_user: User = Depends(require_admin),
     db: Session = Depends(get_session)

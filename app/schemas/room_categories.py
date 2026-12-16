@@ -5,7 +5,7 @@ class RoomCategoryCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=100)
-    capacity: int = Field(ge=1)
+    capacity: int = Field(ge=1, le=100, strict=True)
 
 
 class RoomCategoryResponse(BaseModel):
@@ -24,7 +24,7 @@ class RoomCategoryUpdate(BaseModel):
     )
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    capacity: int | None = Field(default=None, ge=1)
+    capacity: int | None = Field(default=None, ge=1, le=100, strict=True)
 
     @model_validator(mode="after")
     def validate_update(self):
