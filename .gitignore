@@ -177,3 +177,7 @@ pyrightconfig.json
 
 .idea
 /.idea/
+.idea/
+.env.*
+!.env.example
+.venv/

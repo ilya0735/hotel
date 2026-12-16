@@ -18,5 +18,7 @@ class RoomCategoryResponse(BaseModel):
 
 
 class RoomCategoryUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str | None = Field(default=None, min_length=1, max_length=100)
     capacity: int | None = Field(default=None, ge=1)

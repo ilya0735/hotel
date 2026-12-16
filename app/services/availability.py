@@ -3,14 +3,15 @@ from datetime import date, timedelta
 from openpyxl.utils.exceptions import InvalidFileException
 from typing import BinaryIO
 from zipfile import BadZipFile
+from xml.etree.ElementTree import ParseError
 
 from openpyxl import load_workbook
 from pydantic import ValidationError
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, RowMapping
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.schemas.availability import AvailabilityImport, AvailabilityResponse
+from app.schemas.availability import AvailabilityImport
 from app.db.models import RoomCategory, Booking, Availability, Hotel
 from app.core.config import MAX_IMPORT_ROWS
 
@@ -95,7 +96,8 @@ def read_availability_file(file: BinaryIO) -> list[AvailabilityImport]:
             KeyError,
             OSError,
             EOFError,
-            IndexError
+            IndexError,
+            ParseError
     ) as exc:
         raise ValueError(
             "Файл повреждён или имеет некорректный формат"
@@ -298,7 +300,7 @@ def get_availability(
     date_from: date,
     date_to: date,
     category_id: int | None = None
-) -> Sequence[AvailabilityResponse]:
+) -> Sequence[RowMapping]:
 
     booked_rooms = func.count(Booking.id)
 
