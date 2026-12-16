@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.dependencies.permissions import require_manager, get_managed_hotel
 from app.db.connection import get_session
-from app.db.models import Hotel
+from app.db.models import Hotel, User
 from app.schemas.hotels import HotelResponse, HotelUpdate
-from app.services.hotels import update_hotel
+from app.services.hotels import update_hotel, get_managed_hotels
 from app.services.availability import read_availability_file, import_availability, delete_availability, get_availability
 from app.schemas.availability import AvailabilityProcessedResponse, AvailabilityResponse
 from app.schemas.room_categories import RoomCategoryResponse, RoomCategoryCreate, RoomCategoryUpdate
@@ -229,3 +229,11 @@ def list_hotel_bookings(
     return get_hotel_bookings(
         db, hotel.id, date_from, date_to, category_id, status
     )
+
+
+@router.get("/hotels", response_model=list[HotelResponse])
+def list_managed_hotels(
+    current_user: User = Depends(require_manager),
+    db: Session = Depends(get_session)
+):
+    return get_managed_hotels(db, current_user)

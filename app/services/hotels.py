@@ -239,3 +239,22 @@ def get_all_hotels(db: Session) -> list[Hotel]:
     query = select(Hotel).order_by(Hotel.id)
 
     return list(db.scalars(query).all())
+
+
+def get_managed_hotels(
+    db: Session,
+    current_user: User
+) -> list[Hotel]:
+
+    query = select(Hotel).where(
+        Hotel.is_active.is_(True)
+    )
+
+    if current_user.role != "admin":
+        query = query.where(
+            Hotel.manager_id == current_user.id
+        )
+
+    query = query.order_by(Hotel.id)
+
+    return list(db.scalars(query).all())
