@@ -4,6 +4,19 @@ chcp 65001 >nul
 title Hotel - Docker
 pushd "%~dp0" || exit /b 1
 
+echo [1/4] Запускаю тесты...
+if not exist ".venv\Scripts\python.exe" (
+    echo Не найдено виртуальное окружение. В корне проекта выполни:
+    echo py -m venv .venv
+    echo .venv\Scripts\python.exe -m pip install -r tests\requirements.txt
+    goto error
+)
+".venv\Scripts\python.exe" -m pytest -v tests
+if errorlevel 1 (
+    echo Тесты не прошли или не запустились. Запуск Docker отменён.
+    goto error
+)
+
 if not exist "docker-compose.yaml" (
     echo Рядом со start.bat должен быть docker-compose.yaml.
     goto error
@@ -20,7 +33,7 @@ if errorlevel 1 (
 docker.exe compose config --quiet
 if errorlevel 1 goto error
 
-echo [1/3] Проверяю Docker...
+echo [2/4] Проверяю Docker...
 docker.exe info >nul 2>&1
 if errorlevel 1 (
     echo Запускаю Docker Desktop...
@@ -28,11 +41,11 @@ if errorlevel 1 (
     if errorlevel 1 goto error
 )
 
-echo [2/3] Запускаю PostgreSQL и приложение...
+echo [3/4] Запускаю PostgreSQL и приложение...
 docker.exe compose up --build --wait --wait-timeout 120
 if errorlevel 1 goto error
 
-echo [3/3] Жду готовности API...
+echo [4/4] Жду готовности API...
 for /L %%i in (1,1,30) do (
     curl.exe --noproxy "*" --fail --silent --max-time 2 http://127.0.0.1:8000/openapi.json >nul
     if not errorlevel 1 goto ready
