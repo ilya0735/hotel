@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi_swagger_ui_theme import setup_swagger_ui_theme
+from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.core import config
@@ -13,6 +15,17 @@ from app.routers.management import router as management_router
 from app.db.connection import Base, engine
 
 app = FastAPI(title=config.APP_TITLE, docs_url=None)
+
+
+@app.exception_handler(401)
+@app.exception_handler(403)
+def access_error_handler(_request: Request, exc: HTTPException) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=exc.headers
+    )
+
 
 app.add_middleware(
     SessionMiddleware,
