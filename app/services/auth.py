@@ -12,7 +12,7 @@ def register_user(
         data: UserRegister
 ) -> User | None:
 
-    query = (
+    stmt = (
         insert(User)
         .values(
             email=data.email,
@@ -22,7 +22,7 @@ def register_user(
         .returning(User)
     )
 
-    user = db.scalar(query)
+    user = db.scalar(stmt)
     db.commit()
 
     if user is not None:
