@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class RoomCategoryCreate(BaseModel):
@@ -18,7 +18,22 @@ class RoomCategoryResponse(BaseModel):
 
 
 class RoomCategoryUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
     capacity: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        data = self.model_dump(exclude_unset=True)
+
+        if not data:
+            raise ValueError("Укажите хотя бы одно поле")
+
+        if None in data.values():
+            raise ValueError("Поля не могут быть null")
+
+        return self

@@ -1,6 +1,8 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, model_validator
+
+from app.schemas.common import City
 
 
 class HotelSearchResult(BaseModel):
@@ -23,7 +25,7 @@ class HotelCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=100)
-    city: str = Field(min_length=1, max_length=100)
+    city: City
     stars: int = Field(ge=1, le=5)
 
 
@@ -44,8 +46,23 @@ class HotelResponse(HotelPublic):
 
 
 class HotelUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    city: str | None = Field(default=None, min_length=1, max_length=100)
+    city: City | None = None
     stars: int | None = Field(default=None, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        data = self.model_dump(exclude_unset=True)
+
+        if not data:
+            raise ValueError("Укажите хотя бы одно поле")
+
+        if None in data.values():
+            raise ValueError("Поля не могут быть null")
+
+        return self

@@ -1,15 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field
+
+from app.schemas.common import GuestCount
 
 
 class BookingCreate(BaseModel):
     category_id: int = Field(gt=0)
     check_in: date
     check_out: date
-    guests: int = Field(gt=0)
+    guests: GuestCount
 
 
 class BookingResponse(BaseModel):
