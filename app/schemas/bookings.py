@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from app.schemas.common import GuestCount, PositiveId
 
@@ -26,10 +26,19 @@ class BookingResponse(BaseModel):
     cancelled_at: datetime | None
 
 
-class ManagementBookingResponse(BookingResponse):
+class BookingWithCategory(BookingResponse):
     category_name: str
 
 
-class UserBookingResponse(ManagementBookingResponse):
+class ManagementBookingResponse(BookingWithCategory):
+    user_email: EmailStr
+
+
+class UserBookingResponse(BookingWithCategory):
     hotel_id: int
     hotel_name: str
+    city: str
+
+
+class AdminBookingResponse(UserBookingResponse):
+    user_email: EmailStr

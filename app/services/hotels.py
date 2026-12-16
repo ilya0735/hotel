@@ -23,6 +23,7 @@ def _available_category_prices(
             RoomCategory.id.label("category_id"),
             RoomCategory.name,
             RoomCategory.capacity,
+            func.min(Availability.quota).label("available_rooms"),
             func.sum(Availability.price_per_night).label("total_price"),
         )
         .join(Availability, Availability.category_id == RoomCategory.id)
@@ -42,6 +43,17 @@ def _available_category_prices(
     )
 
 
+def get_hotel_cities(db: Session, search: str | None = None) -> list[str]:
+    query = (
+        select(Hotel.city)
+        .where(Hotel.is_active.is_(True))
+        .distinct()
+        .order_by(Hotel.city)
+    )
+    prefix = search.casefold() if search else ""
+    return [city for city in db.scalars(query) if city.casefold().startswith(prefix)]
+
+
 def find_hotels(
         db: Session,
         city: str,
@@ -58,6 +70,7 @@ def find_hotels(
         select(
             Hotel.id,
             Hotel.name,
+            Hotel.city,
             Hotel.stars,
             price_from.label("price_from"),
             func.round(price_from / nights, 2).label("avg_price_per_night"),
@@ -67,7 +80,7 @@ def find_hotels(
             Hotel.city == city,
             Hotel.is_active.is_(True)
         )
-        .group_by(Hotel.id, Hotel.name, Hotel.stars)
+        .group_by(Hotel.id, Hotel.name, Hotel.city, Hotel.stars)
         .order_by(price_from, Hotel.id)
     )
     return db.execute(query).mappings().all()
@@ -97,6 +110,7 @@ def find_room_categories(
             prices.c.category_id.label("id"),
             prices.c.name,
             prices.c.capacity,
+            prices.c.available_rooms,
             prices.c.total_price,
             func.round(prices.c.total_price / nights, 2).label("avg_price_per_night"),
         )
@@ -239,10 +253,22 @@ def restore_hotel(db: Session, hotel_id: int) -> Hotel | None:
     return hotel
 
 
-def get_all_hotels(db: Session) -> list[Hotel]:
-    query = select(Hotel).order_by(Hotel.id)
+def get_all_hotels(db: Session) -> Sequence[RowMapping]:
+    query = (
+        select(
+            Hotel.id,
+            Hotel.name,
+            Hotel.city,
+            Hotel.stars,
+            Hotel.manager_id,
+            Hotel.is_active,
+            User.email.label("manager_email")
+        )
+        .outerjoin(User, User.id == Hotel.manager_id)
+        .order_by(Hotel.id)
+    )
 
-    return list(db.scalars(query).all())
+    return db.execute(query).mappings().all()
 
 
 def get_managed_hotels(

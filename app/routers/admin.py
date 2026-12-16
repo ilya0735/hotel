@@ -6,11 +6,13 @@ from sqlalchemy.orm import Session
 from app.db.connection import get_session
 from app.dependencies.permissions import require_admin
 from app.schemas.common import PositiveId
-from app.schemas.hotels import HotelCreate, HotelResponse, HotelManagerUpdate
+from app.schemas.hotels import AdminHotelResponse, HotelCreate, HotelResponse, HotelManagerUpdate
 from app.services.hotels import create_hotel, assign_manager, delete_hotel, restore_hotel, get_all_hotels
-from app.schemas.bookings import BookingResponse
+from app.schemas.bookings import AdminBookingResponse
 from app.schemas.users import UserResponse, UserRoleUpdate, UserStatusUpdate
 from app.services.bookings import get_all_bookings
+from app.schemas.statistics import AdminStatistics
+from app.services.statistics import get_admin_statistics
 from app.services.users import get_all_users, update_user_role, update_user_status
 from app.db.models import User
 
@@ -19,6 +21,11 @@ router = APIRouter(
     tags=["admin"],
     dependencies=[Depends(require_admin)]
 )
+
+
+@router.get("/statistics", response_model=AdminStatistics)
+def admin_statistics(db: Session = Depends(get_session)):
+    return get_admin_statistics(db)
 
 
 @router.post("/hotels", response_model=HotelResponse, status_code=201)
@@ -86,7 +93,7 @@ def recover_hotel(
     return hotel
 
 
-@router.get("/hotels", response_model=list[HotelResponse])
+@router.get("/hotels", response_model=list[AdminHotelResponse])
 def list_hotels(
     db: Session = Depends(get_session)
 ):
@@ -101,7 +108,7 @@ def list_users(
     return get_all_users(db, role)
 
 
-@router.get("/bookings", response_model=list[BookingResponse])
+@router.get("/bookings", response_model=list[AdminBookingResponse])
 def list_bookings(
     db: Session = Depends(get_session)
 ):

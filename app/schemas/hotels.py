@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator
 
 from app.schemas.common import City, PositiveId
 
@@ -8,6 +8,7 @@ from app.schemas.common import City, PositiveId
 class HotelSearchResult(BaseModel):
     id: int
     name: str
+    city: str
     stars: int = Field(ge=1, le=5)
     price_from: Decimal
     avg_price_per_night: Decimal
@@ -17,6 +18,7 @@ class RoomCategorySearchResult(BaseModel):
     id: int
     name: str
     capacity: int
+    available_rooms: int
     total_price: Decimal
     avg_price_per_night: Decimal
 
@@ -43,6 +45,10 @@ class HotelPublic(BaseModel):
 class HotelResponse(HotelPublic):
     manager_id: int | None
     is_active: bool
+
+
+class AdminHotelResponse(HotelResponse):
+    manager_email: EmailStr | None
 
 
 class HotelUpdate(BaseModel):

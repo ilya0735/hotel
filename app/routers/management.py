@@ -17,6 +17,8 @@ from app.services.room_categories import create_room_category, get_room_categori
     delete_room_category
 from app.schemas.bookings import ManagementBookingResponse
 from app.services.bookings import get_hotel_bookings
+from app.schemas.statistics import HotelStatistics
+from app.services.statistics import get_hotel_statistics
 from app.core.config import MAX_EXCEL_SIZE
 
 router = APIRouter(
@@ -24,6 +26,21 @@ router = APIRouter(
     tags=["management"],
     dependencies=[Depends(require_manager)]
 )
+
+
+@router.get("/hotels/{hotel_id}", response_model=HotelResponse)
+def get_hotel_details(
+    hotel: Hotel = Depends(get_managed_hotel)
+):
+    return hotel
+
+
+@router.get("/hotels/{hotel_id}/statistics", response_model=HotelStatistics)
+def hotel_statistics(
+    hotel: Hotel = Depends(get_managed_hotel),
+    db: Session = Depends(get_session)
+):
+    return get_hotel_statistics(db, hotel.id)
 
 
 @router.patch("/hotels/{hotel_id}", response_model=HotelResponse)

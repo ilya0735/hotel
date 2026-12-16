@@ -4,7 +4,7 @@ from datetime import datetime, UTC, date
 from sqlalchemy import select, RowMapping, Select
 from sqlalchemy.orm import Session
 
-from app.db.models import Booking, RoomCategory, Availability, Hotel
+from app.db.models import Booking, RoomCategory, Availability, Hotel, User
 from app.schemas.bookings import BookingCreate
 
 
@@ -125,15 +125,8 @@ def cancel_booking(
     return booking
 
 
-def get_hotel_bookings(
-    db: Session,
-    hotel_id: int,
-    date_from: date | None = None,
-    date_to: date | None = None,
-    category_id: int | None = None,
-    status: str | None = None
-) -> Sequence[RowMapping]:
-    query = (
+def _bookings_with_category() -> Select:
+    return (
         select(
             Booking.id,
             Booking.user_id,
@@ -147,7 +140,34 @@ def get_hotel_bookings(
             Booking.created_at,
             Booking.cancelled_at
         )
-        .join(RoomCategory)
+        .join(RoomCategory, RoomCategory.id == Booking.category_id)
+    )
+
+
+def _bookings_with_hotel() -> Select:
+    return (
+        _bookings_with_category()
+        .add_columns(
+            Hotel.id.label("hotel_id"),
+            Hotel.name.label("hotel_name"),
+            Hotel.city
+        )
+        .join(Hotel, Hotel.id == RoomCategory.hotel_id)
+    )
+
+
+def get_hotel_bookings(
+    db: Session,
+    hotel_id: int,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    category_id: int | None = None,
+    status: str | None = None
+) -> Sequence[RowMapping]:
+    query = (
+        _bookings_with_category()
+        .add_columns(User.email.label("user_email"))
+        .join(User, User.id == Booking.user_id)
         .where(RoomCategory.hotel_id == hotel_id)
         .order_by(Booking.created_at.desc(), Booking.id.desc())
     )
@@ -167,33 +187,19 @@ def get_hotel_bookings(
     return db.execute(query).mappings().all()
 
 
-def get_all_bookings(db: Session) -> list[Booking]:
-    query = select(Booking).order_by(Booking.id.desc())
+def get_all_bookings(db: Session) -> Sequence[RowMapping]:
+    query = (
+        _bookings_with_hotel()
+        .add_columns(User.email.label("user_email"))
+        .join(User, User.id == Booking.user_id)
+        .order_by(Booking.id.desc())
+    )
 
-    return list(db.scalars(query).all())
+    return db.execute(query).mappings().all()
 
 
 def _user_bookings_query(user_id: int) -> Select:
-    return (
-        select(
-            Booking.id,
-            Booking.user_id,
-            Booking.category_id,
-            Booking.check_in,
-            Booking.check_out,
-            Booking.guests,
-            Booking.total_price,
-            Booking.status,
-            Booking.created_at,
-            Booking.cancelled_at,
-            RoomCategory.name.label("category_name"),
-            Hotel.id.label("hotel_id"),
-            Hotel.name.label("hotel_name")
-        )
-        .join(RoomCategory, RoomCategory.id == Booking.category_id)
-        .join(Hotel, Hotel.id == RoomCategory.hotel_id)
-        .where(Booking.user_id == user_id)
-    )
+    return _bookings_with_hotel().where(Booking.user_id == user_id)
 
 
 def get_user_bookings(

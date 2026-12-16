@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.connection import get_session
 from app.schemas.hotels import HotelSearchResult, RoomCategorySearchResult, HotelPublic
-from app.services.hotels import find_hotels, find_room_categories, get_hotel
+from app.services.hotels import find_hotels, find_room_categories, get_hotel, get_hotel_cities
 from app.dependencies.hotels import get_nights
 from app.schemas.common import City, GuestCount, PositiveId
 
@@ -23,6 +23,14 @@ def search(
 ):
 
     return find_hotels(db, city, check_in, check_out, nights, guests)
+
+
+@router.get("/cities", response_model=list[str])
+def list_cities(
+    search: City | None = None,
+    db: Session = Depends(get_session)
+):
+    return get_hotel_cities(db, search)
 
 
 @router.get("/{hotel_id}/room-categories", response_model=list[RoomCategorySearchResult])
