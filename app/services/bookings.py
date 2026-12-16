@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from datetime import datetime, UTC, date
 
-from sqlalchemy import select, RowMapping
+from sqlalchemy import select, RowMapping, Select
 from sqlalchemy.orm import Session
 
 from app.db.models import Booking, RoomCategory, Availability, Hotel
@@ -70,37 +70,6 @@ def book_room(
     db.refresh(booking)
 
     return booking
-
-
-def get_user_bookings(
-    db: Session,
-    user_id: int
-) -> Sequence[Booking]:
-
-    query = (
-        select(Booking)
-        .where(Booking.user_id == user_id)
-        .order_by(Booking.created_at.desc(), Booking.id.desc())
-    )
-
-    return db.scalars(query).all()
-
-
-def get_user_booking(
-    db: Session,
-    booking_id: int,
-    user_id: int
-) -> Booking | None:
-
-    query = (
-        select(Booking)
-        .where(
-            Booking.id == booking_id,
-            Booking.user_id == user_id
-        )
-    )
-
-    return db.scalar(query)
 
 
 def cancel_booking(
@@ -202,3 +171,52 @@ def get_all_bookings(db: Session) -> list[Booking]:
     query = select(Booking).order_by(Booking.id.desc())
 
     return list(db.scalars(query).all())
+
+
+def _user_bookings_query(user_id: int) -> Select:
+    return (
+        select(
+            Booking.id,
+            Booking.user_id,
+            Booking.category_id,
+            Booking.check_in,
+            Booking.check_out,
+            Booking.guests,
+            Booking.total_price,
+            Booking.status,
+            Booking.created_at,
+            Booking.cancelled_at,
+            RoomCategory.name.label("category_name"),
+            Hotel.id.label("hotel_id"),
+            Hotel.name.label("hotel_name")
+        )
+        .join(RoomCategory, RoomCategory.id == Booking.category_id)
+        .join(Hotel, Hotel.id == RoomCategory.hotel_id)
+        .where(Booking.user_id == user_id)
+    )
+
+
+def get_user_bookings(
+    db: Session,
+    user_id: int
+) -> Sequence[RowMapping]:
+
+    query = _user_bookings_query(user_id).order_by(
+        Booking.created_at.desc(),
+        Booking.id.desc()
+    )
+
+    return db.execute(query).mappings().all()
+
+
+def get_user_booking(
+    db: Session,
+    booking_id: int,
+    user_id: int
+) -> RowMapping | None:
+
+    query = _user_bookings_query(user_id).where(
+        Booking.id == booking_id
+    )
+
+    return db.execute(query).mappings().one_or_none()

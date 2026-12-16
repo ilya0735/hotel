@@ -27,3 +27,8 @@ class BookingResponse(BaseModel):
 
 class ManagementBookingResponse(BookingResponse):
     category_name: str
+
+
+class UserBookingResponse(ManagementBookingResponse):
+    hotel_id: int
+    hotel_name: str
