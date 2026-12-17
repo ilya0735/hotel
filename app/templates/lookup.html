@@ -1,0 +1,24 @@
+<form id="lookup" class="lookup" action="/search" autocomplete="off">
+  <div class="picker location">
+    {{ icon('map-pin') }}
+    <label>Направление<input name="city" id="city" placeholder="Куда едем?" required maxlength="100" aria-controls="cities" aria-autocomplete="list" aria-expanded="false" role="combobox"></label>
+    <div id="cities" class="popup" role="listbox" hidden></div>
+  </div>
+  <div class="picker dates">
+    {{ icon('calendar-days') }}
+    <button type="button" class="trigger" aria-expanded="false"><span>Заезд — выезд</span><strong id="period">Выберите даты</strong></button>
+    <input type="hidden" name="check_in"><input type="hidden" name="check_out">
+    <div class="popup" hidden></div>
+  </div>
+  <div class="picker guests">
+    {{ icon('users-round') }}
+    <button type="button" class="trigger" aria-expanded="false"><span>Гости</span><strong id="count">2 гостя</strong>{{ icon('chevron-down') }}</button>
+    <div class="popup" hidden>
+      <div class="row"><b>Гостей</b><button type="button" class="round" data-step="-1" aria-label="Уменьшить">{{ icon('minus') }}</button>
+      <input type="number" aria-label="Число гостей" min="1" max="100" name="guests" value="2" required>
+      <button type="button" class="round" data-step="1" aria-label="Увеличить">{{ icon('plus') }}</button></div>
+      <button type="button" class="btn dark done">Готово</button>
+    </div>
+  </div>
+  <button class="btn submit">{{ icon('search') }}Найти</button>
+</form>

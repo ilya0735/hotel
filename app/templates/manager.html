@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="row heading"><h1>{{ title }}</h1>{% block selector %}<select id="managed" aria-label="Отель" hidden></select>{% endblock %}</div>
+<nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+<section id="workspace" aria-live="polite">Загрузка…</section>
+{% endblock %}

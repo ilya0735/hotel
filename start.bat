@@ -58,7 +58,7 @@ goto error
 :ready
 echo Готово. Swagger: http://127.0.0.1:8000/docs
 echo Открываю браузер...
-start "" "http://127.0.0.1:8000/docs"
+start "" "http://127.0.0.1:8000/"
 timeout /t 3 >nul
 popd
 exit /b 0

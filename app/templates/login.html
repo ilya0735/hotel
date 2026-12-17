@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block main %}
+{% set signup = page == 'register' %}
+<section class="auth">
+  <form method="post" id="auth" class="stack">
+    <h1>{{ "Регистрация" if signup else "Вход в Простор" }}</h1>
+    <label>Электронная почта<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="name@example.ru"></label>
+    <label>Пароль<span class="password"><input type="password" name="password" required {% if signup %}minlength="8"{% endif %} maxlength="128" autocomplete="{{ 'new' if signup else 'current' }}-password" placeholder="{{ 'От 8 символов' if signup else 'Введите пароль' }}"><button type="button" aria-label="Показать пароль">{{ icon('eye') }}</button></span></label>
+    <div class="error" role="alert"></div>
+    <button class="btn">{{ "Создать аккаунт" if signup else "Войти" }}</button>
+    <p>{{ "Уже есть аккаунт?" if signup else "Нет аккаунта?" }} <a class="link" href="{{ '/login' if signup else '/register' }}">{{ "Войти" if signup else "Зарегистрироваться" }}</a></p>
+  </form>
+</section>
+{% endblock %}

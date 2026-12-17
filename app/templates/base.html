@@ -1,0 +1,37 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro logo() -%}
+<a class="logo" href="/" aria-label="Простор, главная"><img src="/static/sun.svg" width="46" height="44" alt="">Простор</a>
+{%- endmacro %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Простор</title>
+  <link rel="icon" href="/static/sun.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{{ page }}" data-session="{{ has_session | int }}">
+  <header class="shell top">
+    {{ logo() }}
+    <nav id="navigation" aria-label="Основное меню">
+      <a href="/" {% if page in ['home','search','hotel'] %}aria-current="page"{% endif %}>Поиск отелей</a>
+      <a href="/my-bookings" {% if page == 'bookings' %}aria-current="page"{% endif %}>Мои бронирования</a>
+      <a href="/favorites" {% if page == 'favorites' %}aria-current="page"{% endif %}>{{ icon("heart") }}Избранное</a>
+    </nav>
+    <div id="account"><a href="/login" class="btn dark">{{ icon("user-round") }}Войти</a></div>
+    <button class="round mobile-menu" aria-label="Меню" aria-controls="navigation" aria-expanded="false">{{ icon('menu') }}</button>
+  </header>
+  <main class="shell">
+    <noscript>Включите JavaScript для работы с бронированиями и поиска отелей.</noscript>
+    {% block main %}{% endblock %}
+  </main>
+  <footer><div class="shell row">{{ logo() }}<span>Сервис бронирования отелей</span><a href="/static/credits.txt" target="_blank" rel="noopener">Источники фотографий</a></div></footer>
+  <dialog id="dialog" aria-labelledby="modal-title"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
