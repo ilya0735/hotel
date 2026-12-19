@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="153" height="30" viewBox="0 0 153 30" role="img" aria-labelledby="title">
+  <title id="title">FastAPI 0.166</title>
+  <!-- Technology logo from Simple Icons (https://simpleicons.org/) -->
+  <defs>
+    <clipPath id="corners"><rect width="153" height="30" rx="5"/></clipPath>
+  </defs>
+  <g clip-path="url(#corners)" fill="#fff" font-family="Verdana, Arial, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="1.1" text-anchor="middle">
+    <rect width="97" height="30" fill="#404454"/>
+    <rect x="97" width="56" height="30" fill="#008579"/>
+    <g transform="translate(9 7) scale(.6667)"><path d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"/></g>
+    <text x="61.0" y="19">FASTAPI</text>
+    <text x="125.0" y="19">0.166</text>
+  </g>
+</svg>

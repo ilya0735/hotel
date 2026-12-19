@@ -3,7 +3,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/stack.svg" width="740" alt="Python 3.11 · FastAPI 0.166 · PostgreSQL 16 · SQLAlchemy 2.1 · Docker Compose">
+  <a href="https://www.python.org/"><img src="docs/images/badges/python.svg" height="27" alt="Python 3.11"></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="docs/images/badges/fastapi.svg" height="27" alt="FastAPI 0.166"></a>
+  <a href="https://www.postgresql.org/"><img src="docs/images/badges/postgresql.svg" height="27" alt="PostgreSQL 16"></a>
+  <a href="https://www.sqlalchemy.org/"><img src="docs/images/badges/sqlalchemy.svg" height="27" alt="SQLAlchemy 2.1"></a>
+  <a href="https://docs.docker.com/compose/"><img src="docs/images/badges/docker-compose.svg" height="27" alt="Docker Compose"></a>
 </p>
 
 ---
