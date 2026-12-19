@@ -3,7 +3,6 @@ import {
     $$,
     api,
     page,
-    params,
     escape as esc,
     empty,
     icon,
@@ -15,18 +14,7 @@ import {
 } from './ui.js';
 import { badge, details, status } from './bookings.js';
 
-export const root = $('#workspace');
 export const admin = page === 'admin';
-export const hid = Number(params.get('hotel'));
-export const tabs = admin
-    ? { overview: 'Обзор', hotels: 'Отели', users: 'Пользователи', bookings: 'Бронирования' }
-    : {
-          overview: 'Обзор',
-          categories: 'Категории номеров',
-          availability: 'Наличие и цены',
-          bookings: 'Бронирования',
-      };
-export const tab = Object.hasOwn(tabs, params.get('tab')) ? params.get('tab') : 'overview';
 
 export function options(items, value = '') {
     return Object.entries(items)
@@ -92,11 +80,11 @@ export function table(container, headers, rows, emptyText = 'Нет данных
     }
     draw();
 }
-export function listing({ filters = '', controls = '', headers, items, match, row, onTask }) {
+export function listing(root, { filters = '', controls = '', headers, items, match, row, onTask }) {
     root.innerHTML = `<form class="tools">${filters}
         ${filters ? '<button class="link" type="reset">Сбросить</button>' : ''}${controls}</form><div id="rows"></div>`;
     const form = $('form', root);
-    const results = $('#rows');
+    const results = $('#rows', root);
     function render() {
         const values = Object.fromEntries(new FormData(form));
         if (values.from && values.to && values.from > values.to) {
@@ -110,7 +98,7 @@ export function listing({ filters = '', controls = '', headers, items, match, ro
     form.onsubmit = e => e.preventDefault();
     results.onclick = async e => {
         const target = e.target.closest('[data-task]');
-        if (!target) return;
+        if (!target || !root.isConnected) return;
         const { id, task } = target.dataset;
         try {
             await onTask(
@@ -125,7 +113,7 @@ export function listing({ filters = '', controls = '', headers, items, match, ro
     render();
     return render;
 }
-export async function statistics(base, heading = '') {
+export async function statistics(root, base, heading = '') {
     const stats = await api(base + '/statistics');
     const metrics = [
         ['Все бронирования', stats.total_bookings],
@@ -153,10 +141,10 @@ export async function statistics(base, heading = '') {
             .join('')}</div>
         <p class="note">Бронирования и суммы показаны за всё время.</p>`;
 }
-export async function reservations(base) {
+export async function reservations(root, base) {
     const items = await api(base + '/bookings');
     const categories = Object.fromEntries(items.map(b => [b.category_id, b.category_name]));
-    listing({
+    listing(root, {
         filters:
             search(admin ? 'Номер брони, отель, город, email' : 'Номер брони или email') +
             choose('state', 'Все статусы', {

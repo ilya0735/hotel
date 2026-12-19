@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">Простор</title>
+  <desc id="description">Система бронирования отелей</desc>
+  <defs>
+    <radialGradient id="sky" cx="48%" cy="59%" r="66%">
+      <stop stop-color="#424762"/>
+      <stop offset=".58" stop-color="#2c3049"/>
+      <stop offset="1" stop-color="#1b1e33"/>
+    </radialGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#202339"/>
+      <stop offset="1" stop-color="#151829"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <g fill="#e1e4ff" opacity=".48">
+    <circle cx="87" cy="93" r="1.3"/><circle cx="122" cy="53" r=".75"/>
+    <circle cx="278" cy="142" r="1"/><circle cx="350" cy="68" r="1.4"/>
+    <circle cx="238" cy="35" r=".8"/><circle cx="804" cy="46" r=".9"/>
+    <circle cx="953" cy="96" r="1.4"/><circle cx="1087" cy="60" r="1.1"/>
+    <circle cx="1023" cy="151" r=".9"/><circle cx="879" cy="137" r=".8"/>
+  </g>
+  <path fill="#343951" d="M0 164 65 196 97 187 137 206 223 171 263 196 284 191 398 237 498 255 805 243 913 202 952 212 1045 170 1133 211 1200 186V300H0Z"/>
+  <path fill="#282c46" d="M0 191 74 214 126 197 243 230 291 221 357 235 391 233 496 257 663 262 807 246 932 226 984 232 1060 208 1090 212 1200 168V300H0Z"/>
+  <path fill="url(#ridge)" d="M0 213C125 215 145 252 309 250S639 285 836 247 1055 251 1200 210V300H0Z"/>
+  <path fill="#141728" d="M0 261C232 220 475 279 656 271S1025 238 1200 267V300H0Z"/>
+  <path fill="#101321" d="M0 273C301 235 607 297 840 282S1090 241 1200 239V300H0Z"/>
+  <g fill="#ff865b" transform="translate(567.5 22) scale(1.25)">
+<path d="M4 28a22 22 0 0 1 44-1c-6-4-10-5-16-5-9 0-19 8-28 6Z"/>
+<path d="M2 31c12 3 21-7 32-6 7 0 10 2 16 6-14-4-19-2-29 2-9 4-15 2-19-2Zm5 6c15 5 25-11 40-3-15-2-24 13-40 3Z"/>
+  </g>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="600" y="160" font-weight="700" font-size="94" letter-spacing="-3">Простор</text>
+    <text x="600" y="211" font-size="29" font-weight="500">Система бронирования отелей</text>
+  </g>
+</svg>

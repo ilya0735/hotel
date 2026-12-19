@@ -70,6 +70,7 @@ export async function api(url, method = 'GET', data) {
     } catch {
         throw new Error('Нет связи с сервером. Проверьте подключение.');
     }
+    if (response.ok && method !== 'GET') document.dispatchEvent(new Event('datachange'));
     if (response.status === 204) return;
     const result = await response.json().catch(() => null);
     if (!response.ok || result === null) {
@@ -163,7 +164,9 @@ export function header(user) {
         if (e.key === 'Escape') close();
     });
     if (!user) {
-        if (!['login', 'register'].includes(page)) $('a', account).href = loginLink();
+        const login = $('a', account);
+        login.innerHTML = icon('user-round') + 'Войти';
+        if (!['login', 'register'].includes(page)) login.href = loginLink();
         return;
     }
     const manage = ['manager', 'admin'].includes(user.role);

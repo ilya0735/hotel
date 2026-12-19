@@ -1,6 +1,5 @@
 import { $, api, escape as esc, pretty, stars, money, day, icon, modal, toast, empty, submit } from './ui.js';
 import {
-    root,
     statistics,
     hotelFields,
     listing,
@@ -15,21 +14,26 @@ import {
     table,
 } from './panel.js';
 
-export async function overview(base, h) {
+export async function overview(root, base, h) {
     await statistics(
+        root,
         base,
         `<div class="row heading">
         <div><h2>${esc(h.name)}</h2><p>${esc(h.city)} · ${stars(h.stars)}</p></div>
         <button id="edit" class="btn quiet">${icon('pencil')}Редактировать</button></div>`
     );
-    $('#edit').onclick = () =>
+    $('#edit', root).onclick = () =>
         modal('Изменить отель', hotelFields(h), 'Сохранить', async values => {
-            await api(base, 'PATCH', { ...values, stars: +values.stars });
-            location.reload();
+            const updated = await api(base, 'PATCH', { ...values, stars: +values.stars });
+            Object.assign(h, updated);
+            $('#managed option[value="' + h.id + '"]').textContent = h.name + ' · ' + h.city;
+            $('h2', root).textContent = h.name;
+            $('.heading p', root).innerHTML = esc(h.city) + ' · ' + stars(h.stars);
+            toast('Данные отеля обновлены');
         });
 }
 
-export async function categories(base) {
+export async function categories(root, base) {
     const path = base + '/room-categories';
     const items = await api(path);
     function edit(item) {
@@ -43,14 +47,14 @@ export async function categories(base) {
                 if (item) Object.assign(item, await api(path + '/' + item.id, 'PATCH', data));
                 else {
                     items.unshift(await api(path, 'POST', data));
-                    $('.tools').reset();
+                    $('.tools', root).reset();
                 }
                 refresh();
                 toast(item ? 'Категория обновлена' : 'Категория создана');
             }
         );
     }
-    const refresh = listing({
+    const refresh = listing(root, {
         filters: search('Название категории'),
         controls: add('Добавить категорию'),
         headers: ['Категория', 'Вместимость', 'Действия'],
@@ -77,7 +81,7 @@ export async function categories(base) {
             );
         },
     });
-    $('#add').onclick = () => edit();
+    $('#add', root).onclick = () => edit();
 }
 
 function importFile(base, reload) {
@@ -99,7 +103,7 @@ function importFile(base, reload) {
         }
     );
 }
-export async function availability(base, hotel) {
+export async function availability(root, base, hotel) {
     const categories = await api(base + '/room-categories');
     if (!categories.length) {
         root.innerHTML = empty(
@@ -118,16 +122,14 @@ export async function availability(base, hotel) {
           <button class="btn dark">Показать</button></div>
           <div class="error" role="alert"></div>
         </form><div id="rows"></div>`;
-    const form = $('#inventory');
-    const results = $('#rows');
+    const form = $('#inventory', root);
+    const results = $('#rows', root);
     let revision = 0;
-    async function load() {
-        const request = ++revision;
+    async function load(request) {
         const { from, to, category, availability } = Object.fromEntries(new FormData(form));
         if (!from || !to || from > to) throw new Error('Проверьте начало и конец периода');
         const query = new URLSearchParams({ date_from: from, date_to: to });
         if (category) query.set('category_id', category);
-        results.innerHTML = '<p>Загрузка…</p>';
         const data = await api(base + '/availability?' + query);
         if (request !== revision) return;
         const rows = data.filter(
@@ -154,21 +156,26 @@ export async function availability(base, hotel) {
         );
     }
     async function reload() {
+        const request = ++revision;
         $('.error', form).textContent = '';
+        results.setAttribute('aria-busy', 'true');
         try {
-            await load();
+            await load(request);
+            if (request === revision) $('button', form).textContent = 'Показать';
         } catch (e) {
-            results.innerHTML = '';
-            $('.error', form).textContent = e.message;
+            if (request === revision) $('.error', form).textContent = e.message;
+        } finally {
+            if (request === revision) results.setAttribute('aria-busy', 'false');
         }
     }
     submit(form, reload);
     form.oninput = () => {
         revision++;
-        results.innerHTML = '<p class="muted">Нажмите «Показать», чтобы обновить таблицу.</p>';
+        results.setAttribute('aria-busy', 'false');
+        $('button', form).textContent = 'Применить';
     };
-    $('#import').onclick = () => importFile(base, reload);
-    $('#remove').onclick = () => {
+    $('#import', root).onclick = () => importFile(base, reload);
+    $('#remove', root).onclick = () => {
         const { category, from, to } = Object.fromEntries(new FormData(form));
         modal(
             'Удалить записи?',

@@ -38,14 +38,14 @@ export function details(b) {
         <small>Создана ${pretty(b.created_at)}${b.cancelled_at ? ' · Отменена ' + pretty(b.cancelled_at) : ''}</small>`;
 }
 
-export async function bookings() {
-    const root = $('#bookings');
+export async function bookings(main, initial) {
+    const root = $('#bookings', main);
     const items = await api('/bookings');
     if (!items.length) {
         root.innerHTML = empty('У вас пока нет бронирований', '<a class="btn" href="/">Найти отель</a>');
         return;
     }
-    const created = items.find(b => b.id === Number(params.get('created')));
+    const created = initial && items.find(b => b.id === Number(params.get('created')));
     root.innerHTML = `${created ? `<p class="success">Бронирование №${created.id} подтверждено</p>` : ''}
     <nav class="tabs">${Object.entries({ all: 'Все', ...labels })
         .map(([key, title]) => `<button data-tab="${key}">${title}</button>`)
@@ -53,11 +53,29 @@ export async function bookings() {
     <div class="tools"><input type="search" placeholder="Город или отель" aria-label="Город или отель">
     <select aria-label="Сортировка"><option value="recent">Сначала новые</option><option value="date">По дате заезда</option><option value="price">По цене</option></select></div>
     <div class="stack" id="trips"></div>`;
+    const trips = $('#trips', root);
+    const cards = new Map();
+    function card(b) {
+        if (cards.has(b.id)) return cards.get(b.id);
+        const article = document.createElement('article');
+        article.className = 'card hotel-card trip';
+        article.innerHTML = `<div class="picture"><img src="${photo(b.hotel_id)}" alt=""></div>
+          <div class="description">
+            ${badge(b)} <small>№${b.id}</small>
+            <h3>${esc(b.hotel_name)}</h3>
+            <p>${esc(b.city)} · ${esc(b.category_name)} · ${guests(b.guests)}</p>
+            <p class="muted">${stay(b)}</p>
+          </div>
+          <div class="price"><b>${money(b.total_price)}</b>
+          <button class="btn quiet" data-booking="${b.id}">Подробнее</button></div>`;
+        cards.set(b.id, article);
+        return article;
+    }
     let active = 'all';
     function render() {
         const q = $('input', root).value.trim().toLowerCase();
         const order = $('select', root).value;
-        for (const button of $$('[data-tab]'))
+        for (const button of $$('[data-tab]', root))
             button.setAttribute('aria-pressed', active === button.dataset.tab);
         const rows = items
             .filter(
@@ -72,25 +90,12 @@ export async function bookings() {
                       ? a.total_price - b.total_price
                       : a.check_in.localeCompare(b.check_in)
             );
-        $('#trips').innerHTML =
-            rows
-                .map(
-                    b => `<article class="card hotel-card trip">
-          <div class="picture"><img src="${photo(b.hotel_id)}" alt=""></div>
-          <div class="description">
-            ${badge(b)} <small>№${b.id}</small>
-            <h3>${esc(b.hotel_name)}</h3>
-            <p>${esc(b.city)} · ${esc(b.category_name)} · ${guests(b.guests)}</p>
-            <p class="muted">${stay(b)}</p>
-          </div>
-          <div class="price"><b>${money(b.total_price)}</b>
-          <button class="btn quiet" data-booking="${b.id}">Подробнее</button></div>
-        </article>`
-                )
-                .join('') || empty('Нет бронирований по выбранным условиям');
+        if (rows.length) trips.replaceChildren(...rows.map(card));
+        else trips.innerHTML = empty('Нет бронирований по выбранным условиям');
     }
     async function open(id) {
         const b = await api('/bookings/' + id);
+        if (!root.isConnected) return;
         const cancellable = status(b) === 'future';
         const box = modal(
             'Бронь №' + id,
@@ -109,6 +114,7 @@ export async function bookings() {
                             items.find(item => item.id === id),
                             result
                         );
+                        cards.delete(id);
                         $('.success', root)?.remove();
                         render();
                         toast('Бронь отменена');

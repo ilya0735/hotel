@@ -1,5 +1,2 @@
 {% extends 'base.html' %}
-{% block main %}
-<h1>{{ title }}</h1><p class="muted">Список сохранён в этом браузере.</p>
-<section class="grid" id="favorites"></section>
-{% endblock %}
+{% block main %}{% include 'sections/favorites.html' %}{% endblock %}

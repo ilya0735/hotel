@@ -48,7 +48,7 @@ function toggle(button) {
         return toast('Браузер не разрешил сохранить избранное');
     }
     toast(had ? 'Отель удалён из избранного' : 'Отель добавлен в избранное');
-    if (page === 'favorites') {
+    if (button.closest('#favorites')) {
         button.closest('article').remove();
         if (!saved.size) $('#favorites').innerHTML = empty('Вы пока не добавили отели', home);
     } else button.outerHTML = heart(id);
@@ -71,7 +71,8 @@ function card(h, query) {
         <a class="btn" href="${url}">Выбрать номер ${icon('arrow-right')}</a>
       </div></article>`;
 }
-async function favorites() {
+export async function favorites(main) {
+    const root = $('#favorites', main);
     const items = await Promise.all(
         [...saved].reverse().map(async id => {
             try {
@@ -81,8 +82,9 @@ async function favorites() {
             }
         })
     );
-    $('#favorites').innerHTML = items.join('') || empty('Вы пока не добавили отели', home);
-    if (items.length) $('#favorites').insertAdjacentHTML('afterend', note);
+    root.innerHTML = items.join('') || empty('Вы пока не добавили отели', home);
+    bindFavorites(root);
+    if (items.length) root.insertAdjacentHTML('afterend', note);
 }
 
 async function results(city) {
@@ -252,12 +254,15 @@ async function hotel(user) {
         else toast('Этот номер уже недоступен');
     }
 }
-export async function start(user) {
-    document.addEventListener('click', e => {
+function bindFavorites(root) {
+    root.addEventListener('click', e => {
         const button = e.target.closest('[data-save]');
         if (button) toggle(button);
     });
-    if (page === 'favorites') return favorites();
+}
+
+export async function start(user) {
+    bindFavorites($('main'));
     if (page === 'hotel') return hotel(user);
     const city = params.get('city')?.trim() || '';
     lookup(city, dates);
@@ -269,13 +274,36 @@ export async function start(user) {
         }
         return;
     }
-    const images = ['lake', 'forest', 'snow'];
+}
+
+export function homeSearch() {
+    lookup(params.get('city')?.trim() || '', dates);
+    const images = [
+        $('#scene'),
+        ...['forest', 'snow'].map(name => {
+            const image = new Image();
+            image.fetchPriority = 'low';
+            image.alt = '';
+            image.src = '/static/images/' + name + '.jpg';
+            return image;
+        }),
+    ];
     let index = 0;
     $$('.scene-controls button').forEach(
         (button, i) =>
-            (button.onclick = () => {
+            (button.onclick = async () => {
                 index = (index + (i ? 1 : -1) + images.length) % images.length;
-                $('#scene').src = '/static/images/' + images[index] + '.jpg';
+                const next = images[index];
+                try {
+                    await next.decode();
+                } catch {
+                    return toast('Не удалось загрузить фотографию');
+                }
+                if (images[index] !== next || next.isConnected) return;
+                const current = $('#scene');
+                if (!current) return;
+                next.id = 'scene';
+                current.replaceWith(next);
             })
     );
 }

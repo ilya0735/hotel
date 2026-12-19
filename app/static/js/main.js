@@ -23,7 +23,24 @@ function auth(user) {
         location.replace(next);
     });
 }
+// Вкладки доступны уже в HTML, до ответа о сессии и списке отелей.
+function bindTabs(nav) {
+    document.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href^="?tab="]');
+        if (!link || link.target || link.hasAttribute('download')) return;
+        event.preventDefault();
+        if (link.href === location.href) return;
+        if (link.hasAttribute('aria-current') && $('#workspace').getAttribute('aria-busy') === 'false') return;
+        history.pushState(null, '', link.href);
+        nav.dispatchEvent(new Event('tabchange'));
+    });
+}
+
 async function init() {
+    const nav = $('#tabs');
+    if (nav) bindTabs(nav);
     const user = await session();
     header(user);
     if (['login', 'register'].includes(page)) return auth(user);
@@ -38,7 +55,9 @@ async function init() {
         }
         return (await import('./dashboard.js')).start(user);
     }
-    if (page === 'bookings') return (await import('./bookings.js')).bookings();
+    if (['home', 'favorites', 'bookings'].includes(page)) {
+        return (await import('./navigation.js')).start(user);
+    }
     return (await import('./hotels.js')).start(user);
 }
 window.addEventListener('pageshow', e => {

@@ -1,5 +1,2 @@
 {% extends 'base.html' %}
-{% block main %}
-<h1>{{ title }}</h1>
-<section id="bookings">Загружаем бронирования…</section>
-{% endblock %}
+{% block main %}{% include 'sections/bookings.html' %}{% endblock %}

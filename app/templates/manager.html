@@ -1,6 +1,22 @@
 {% extends 'base.html' %}
 {% block main %}
-<div class="row heading"><h1>{{ title }}</h1>{% block selector %}<select id="managed" aria-label="Отель" hidden></select>{% endblock %}</div>
-<nav class="tabs" id="tabs" aria-label="Разделы"></nav>
-<section id="workspace" aria-live="polite">Загрузка…</section>
+{% if page == 'admin' %}
+  {% set tabs = {'overview':'Обзор', 'hotels':'Отели', 'users':'Пользователи', 'bookings':'Бронирования'} %}
+{% else %}
+  {% set tabs = {'overview':'Обзор', 'categories':'Категории номеров', 'availability':'Наличие и цены', 'bookings':'Бронирования'} %}
+{% endif %}
+{% set requested = request.query_params.get('tab') %}
+{% set active = requested if requested in tabs else 'overview' %}
+{% set hotel = request.query_params.get('hotel', '') %}
+<div class="row heading dashboard-title">
+  <h1>{{ title }}</h1>
+  {% block selector %}<select id="managed" aria-label="Выбор отеля" title="Выберите отель для управления" disabled aria-busy="true"></select>{% endblock %}
+</div>
+<nav class="tabs" id="tabs" aria-label="Разделы">
+  {% for key, label in tabs.items() %}
+    <a data-tab="{{ key }}" href="?tab={{ key }}{% if page == 'manager' and hotel %}&amp;hotel={{ hotel|urlencode }}{% endif %}"
+       {% if key == active %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<section id="workspace" aria-live="polite" aria-busy="true"></section>
 {% endblock %}

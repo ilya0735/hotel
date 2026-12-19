@@ -1,0 +1,22 @@
+<section class="hero" aria-label="Поиск отелей">
+  <img id="scene" src="/static/images/lake.jpg" alt="" fetchpriority="high">
+  <div class="intro">
+    <h1>Путешествие<br>начинается здесь</h1>
+    <p>Находите и бронируйте отели по всей России</p>
+  </div>
+  <div class="scene-controls row">
+    <button type="button" class="round" aria-label="Предыдущий пейзаж">{{ icon('chevron-left') }}</button>
+    <button type="button" class="round" aria-label="Следующий пейзаж">{{ icon('chevron-right') }}</button>
+  </div>
+</section>
+{% include 'lookup.html' %}
+<section class="destinations">
+  <div class="row heading"><h2>Популярные направления</h2><button class="link" id="all-cities">Все города {{ icon('arrow-up-right') }}</button></div>
+  <div class="places">
+    {% for name, picture in [('Москва','moscow'), ('Санкт-Петербург','petersburg'), ('Сочи','sochi'), ('Калининград','kaliningrad')] %}
+    <a class="place" href="/search?city={{ name|urlencode }}" data-city="{{ name }}">
+      <img src="/static/images/{{ picture }}.jpg" alt=""><b>{{ name }}</b>{{ icon('arrow-up-right') }}
+    </a>
+    {% endfor %}
+  </div>
+</section>

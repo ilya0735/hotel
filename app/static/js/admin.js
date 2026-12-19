@@ -7,9 +7,9 @@ function activeBadge(item, yes, no) {
 const stateFilter = choose('state', 'Все статусы', { active: 'Активные', inactive: 'Неактивные' });
 const stateMatch = (item, f) => !f.state || item.is_active === (f.state === 'active');
 
-export async function users(me) {
+export async function users(root, me) {
     const items = await api('/admin/users');
-    listing({
+    listing(root, {
         filters: search('ID или email') + choose('role', 'Все роли', roleNames) + stateFilter,
         headers: ['ID', 'Почта', 'Роль', 'Статус', 'Регистрация', 'Действия'],
         items,
@@ -51,9 +51,9 @@ export async function users(me) {
     });
 }
 
-export async function hotels() {
+export async function hotels(root) {
     const items = await api('/admin/hotels');
-    const render = listing({
+    const render = listing(root, {
         filters:
             search('Отель, город, email или ID') +
             stateFilter +
@@ -82,6 +82,7 @@ export async function hotels() {
             const path = '/admin/hotels/' + h.id;
             if (task === 'assign') {
                 const managers = (await api('/admin/users?role=manager')).filter(u => u.is_active);
+                if (!root.isConnected || root.closest('[inert]')) return;
                 if (!managers.length) {
                     modal(
                         'Нет активных менеджеров',
@@ -118,11 +119,11 @@ export async function hotels() {
             );
         },
     });
-    $('#add').onclick = () =>
+    $('#add', root).onclick = () =>
         modal('Новый отель', hotelFields(), 'Создать', async values => {
             const created = await api('/admin/hotels', 'POST', { ...values, stars: +values.stars });
             items.unshift(created);
-            $('.tools').reset();
+            $('.tools', root).reset();
             render();
             toast('Отель создан');
         });
